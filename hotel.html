@@ -103,6 +103,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .days button.in,.days button.out{background:var(--yel);color:#0b1433}
 .days button.in small,.days button.out small{color:#0b1433}
 .days button:disabled{opacity:.25;cursor:default;background:none}
+.custom{font-size:13px;line-height:1.5;margin:0 0 6px;padding:10px 12px;border:1px dashed var(--yel);border-radius:12px;background:#f7e46314}
 .note{font-size:13px;color:var(--mut);margin:0}
 .range{font-weight:700;margin:0;min-height:24px}
 .cnt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;background:var(--card);border-radius:14px}
@@ -247,6 +248,7 @@ input:focus-visible+.sw{outline:3px solid var(--teal);outline-offset:2px}
       </nav>
 
       <section class="sec" data-sec="0">
+        <p class="custom" data-t="custom"></p>
         <h2 data-t="when"></h2>
         <div class="cal">
           <div class="calh">
@@ -322,7 +324,7 @@ input:focus-visible+.sw{outline:3px solid var(--teal);outline-offset:2px}
 <script>
 {
 const S = {
-fr:{sample:"Exemple de démonstration : hôtel, chambres et prix fictifs.",loading:"Chargement de l'hôtel 3D…",nogl:"Votre appareil ne peut pas afficher la 3D. Utilisez le plan des chambres.",
+fr:{custom:"✨ Chaque site de réservation est personnalisé pour chaque client : à partir des photos de votre établissement, nous le transformons en lieu 3D animé, comme celui-ci.",sample:"Exemple de démonstration : hôtel, chambres et prix fictifs.",loading:"Chargement de l'hôtel 3D…",nogl:"Votre appareil ne peut pas afficher la 3D. Utilisez le plan des chambres.",
  hall:"Touchez une fenêtre pour entrer dans la chambre. Glissez pour tourner autour de l'hôtel.",roomHint:"Glissez pour regarder autour de vous.",place:"Bord de mer",
  s1:"Dates",s2:"Chambre",s3:"Options",s4:"Confirmer",when:"Vos dates",pickIn:"Choisissez la date d'arrivée.",pickOut:"Choisissez maintenant la date de départ.",
  maxN:"14 nuits maximum.",noRoom:"Une de ces nuits est complète. Choisissez d'autres dates.",full:"Complet",prevM:"Mois précédent",nextM:"Mois suivant",
@@ -351,7 +353,7 @@ fr:{sample:"Exemple de démonstration : hôtel, chambres et prix fictifs.",loadi
  mNote:"Démo : aucune vraie réservation, rien n'a été envoyé. Sur le vrai site de l'hôtel, les chambres et les prix sont gérés par l'hôtel, avec paiement sécurisé et e-mail de confirmation.",
  canvas:"Hôtel en 3D",welcome:"Bienvenue",
  wa:"Bonjour Majdimumbildung, j'ai vu la démo hôtel 3D. Je voudrais la même chose pour mon hôtel."},
-ar:{sample:"مثال توضيحي: الفندق والغرف والأسعار غير حقيقية.",loading:"جارٍ تحميل الفندق ثلاثي الأبعاد…",nogl:"جهازك لا يستطيع عرض الأبعاد الثلاثية. استعمل مخطط الغرف.",
+ar:{custom:"✨ كل موقع حجز يُصمَّم خصيصًا لكل عميل: نحوّل صور مكانك إلى مكان ثلاثي الأبعاد متحرّك، مثل هذا.",sample:"مثال توضيحي: الفندق والغرف والأسعار غير حقيقية.",loading:"جارٍ تحميل الفندق ثلاثي الأبعاد…",nogl:"جهازك لا يستطيع عرض الأبعاد الثلاثية. استعمل مخطط الغرف.",
  hall:"المس نافذة لتدخل الغرفة. اسحب للدوران حول الفندق.",roomHint:"اسحب للنظر حولك.",place:"على شاطئ البحر",
  s1:"التواريخ",s2:"الغرفة",s3:"الخيارات",s4:"التأكيد",when:"تواريخ إقامتك",pickIn:"اختر تاريخ الوصول.",pickOut:"اختر الآن تاريخ المغادرة.",
  maxN:"14 ليلة كحدّ أقصى.",noRoom:"إحدى هذه الليالي محجوزة بالكامل. اختر تواريخ أخرى.",full:"محجوز",prevM:"الشهر السابق",nextM:"الشهر التالي",
@@ -380,7 +382,7 @@ ar:{sample:"مثال توضيحي: الفندق والغرف والأسعار غ
  mNote:"تجريبي: لم يتم أي حجز حقيقي ولم يُرسل أي شيء. في الموقع الحقيقي للفندق، يدير الفندق الغرف والأسعار، مع دفع آمن وبريد تأكيد.",
  canvas:"فندق ثلاثي الأبعاد",welcome:"مرحبًا بكم",
  wa:"مرحبًا Majdimumbildung، شاهدت عرض الفندق ثلاثي الأبعاد. أريد الشيء نفسه لفندقي."},
-en:{sample:"Demo example: hotel, rooms and prices are fictional.",loading:"Loading the 3D hotel…",nogl:"Your device can't show 3D. Use the room plan.",
+en:{custom:"✨ Every client's booking site is custom-made: from photos of your place, we turn it into an animated 3D space, like this one.",sample:"Demo example: hotel, rooms and prices are fictional.",loading:"Loading the 3D hotel…",nogl:"Your device can't show 3D. Use the room plan.",
  hall:"Tap a window to step into the room. Drag to move around the hotel.",roomHint:"Drag to look around you.",place:"Seaside",
  s1:"Dates",s2:"Room",s3:"Extras",s4:"Confirm",when:"Your dates",pickIn:"Choose your arrival date.",pickOut:"Now choose your departure date.",
  maxN:"14 nights maximum.",noRoom:"One of these nights is fully booked. Choose other dates.",full:"Full",prevM:"Previous month",nextM:"Next month",

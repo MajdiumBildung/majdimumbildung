@@ -68,6 +68,7 @@ button{font:inherit;color:inherit}
 .poster::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-20%;height:55%;background:#1d1030;border-radius:50% 50% 0 0}
 .film b{display:block;font:900 22px/1.15 var(--head)}
 .film span{color:var(--mut);font-size:14px}
+.custom{font-size:13px;line-height:1.5;margin:0 0 6px;padding:10px 12px;border:1px dashed var(--yel);border-radius:12px;background:#f7e46314}
 .note{font-size:13px;color:var(--mut);margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:44px;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);font:800 17px/1 var(--head);cursor:pointer;transition:transform .4s var(--spring),background-color .3s,border-color .3s,color .3s}
@@ -153,6 +154,7 @@ button{font:inherit;color:inherit}
       <div><b>Le Grand Voyage</b><span data-t="filmInfo">Aventure · 2 h 05 · Aujourd'hui</span></div>
     </div>
     <div>
+<p class="custom" data-t="custom"></p>
       <h2 data-t="show">Séance</h2>
       <div class="chips" id="shows">
         <button type="button" data-s="0" aria-pressed="false">18:30</button>
@@ -196,7 +198,7 @@ button{font:inherit;color:inherit}
 <script>
 {
 const S = {
-fr:{sample:"Exemple de démonstration : salle, film et prix fictifs.",loading:"Chargement de la salle 3D…",nogl:"Votre appareil ne peut pas afficher la 3D. Utilisez le plan de la salle.",
+fr:{custom:"✨ Chaque site de réservation est personnalisé pour chaque client : à partir des photos de votre établissement, nous le transformons en lieu 3D animé, comme celui-ci.",sample:"Exemple de démonstration : salle, film et prix fictifs.",loading:"Chargement de la salle 3D…",nogl:"Votre appareil ne peut pas afficher la 3D. Utilisez le plan de la salle.",
  hall:"Touchez un siège pour vous y asseoir. Glissez pour tourner autour de la salle.",seatHint:"Glissez pour regarder autour de vous.",
  filmInfo:"Aventure · 2 h 05 · Aujourd'hui",show:"Séance",free:"Libre · 12 DT",vip:"VIP · 18 DT",taken:"Occupé",mine:"Votre choix",plan:"Plan de la salle",screen:"ÉCRAN",
  yours:"Vos places",none:"Aucune place choisie",total:"Total",book:"Réserver",back:"Retour à la salle",pick:"Choisir ce siège",unpick:"Retirer ce siège",takenBtn:"Déjà pris",
@@ -206,7 +208,7 @@ fr:{sample:"Exemple de démonstration : salle, film et prix fictifs.",loading:"C
  mNote:"Démo : aucune réservation réelle n'a été faite. Sur le vrai site du cinéma, un serveur bloque les places vendues et gère le paiement.",
  tShow:"Séance de {s}",canvas:"Salle de cinéma en 3D",
  wa:"Bonjour Majdimumbildung, j'ai vu la démo cinéma 3D. Je voudrais la même chose pour mon cinéma."},
-ar:{sample:"مثال توضيحي: القاعة والفيلم والأسعار غير حقيقية.",loading:"جارٍ تحميل القاعة ثلاثية الأبعاد…",nogl:"جهازك لا يستطيع عرض الأبعاد الثلاثية. استعمل مخطط القاعة.",
+ar:{custom:"✨ كل موقع حجز يُصمَّم خصيصًا لكل عميل: نحوّل صور مكانك إلى مكان ثلاثي الأبعاد متحرّك، مثل هذا.",sample:"مثال توضيحي: القاعة والفيلم والأسعار غير حقيقية.",loading:"جارٍ تحميل القاعة ثلاثية الأبعاد…",nogl:"جهازك لا يستطيع عرض الأبعاد الثلاثية. استعمل مخطط القاعة.",
  hall:"المس مقعدًا لتجلس فيه. اسحب للدوران حول القاعة.",seatHint:"اسحب للنظر حولك.",
  filmInfo:"مغامرة · ساعتان و5 دقائق · اليوم",show:"العرض",free:"متاح · 12 د.ت",vip:"VIP · 18 د.ت",taken:"محجوز",mine:"اختيارك",plan:"مخطط القاعة",screen:"الشاشة",
  yours:"مقاعدك",none:"لم تختر أي مقعد",total:"المجموع",book:"احجز",back:"العودة إلى القاعة",pick:"اختر هذا المقعد",unpick:"ألغِ هذا المقعد",takenBtn:"محجوز",
@@ -216,7 +218,7 @@ ar:{sample:"مثال توضيحي: القاعة والفيلم والأسعار 
  mNote:"تجريبي: لم يتم أي حجز حقيقي. في الموقع الحقيقي للسينما، يقوم خادم بمنع بيع المقعد مرتين وبإدارة الدفع.",
  tShow:"عرض الساعة {s}",canvas:"قاعة سينما ثلاثية الأبعاد",
  wa:"مرحبًا Majdimumbildung، شاهدت عرض السينما ثلاثي الأبعاد. أريد الشيء نفسه لسينماي."},
-en:{sample:"Demo example: hall, film and prices are fictional.",loading:"Loading the 3D hall…",nogl:"Your device can't show 3D. Use the seat plan.",
+en:{custom:"✨ Every client's booking site is custom-made: from photos of your place, we turn it into an animated 3D space, like this one.",sample:"Demo example: hall, film and prices are fictional.",loading:"Loading the 3D hall…",nogl:"Your device can't show 3D. Use the seat plan.",
  hall:"Tap a seat to sit in it. Drag to move around the hall.",seatHint:"Drag to look around you.",
  filmInfo:"Adventure · 2 h 05 · Today",show:"Showtime",free:"Free · 12 DT",vip:"VIP · 18 DT",taken:"Taken",mine:"Your choice",plan:"Seat plan",screen:"SCREEN",
  yours:"Your seats",none:"No seat chosen yet",total:"Total",book:"Book",back:"Back to the hall",pick:"Choose this seat",unpick:"Remove this seat",takenBtn:"Already taken",

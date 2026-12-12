@@ -103,6 +103,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .days button.in,.days button.out{background:var(--yel);color:#0b1433}
 .days button.in small,.days button.out small{color:#0b1433}
 .days button:disabled{opacity:.25;cursor:default;background:none}
+.custom{font-size:13px;line-height:1.5;margin:0 0 6px;padding:10px 12px;border:1px dashed var(--yel);border-radius:12px;background:#f7e46314}
 .note{font-size:13px;color:var(--mut);margin:0}
 .range{font-weight:700;margin:0;min-height:24px}
 .cnt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;background:var(--card);border-radius:14px}
@@ -289,6 +290,7 @@ input:focus-visible+.sw{outline:3px solid var(--teal);outline-offset:2px}
       </nav>
 
       <section class="sec" data-sec="0">
+        <p class="custom" data-t="custom"></p>
         <h2 data-t="people"></h2>
         <div class="cnt"><div><b id="pplT"></b><small data-t="bigG"></small></div><div class="stp"><button type="button" id="pm" data-d="-1">−</button><output id="ppl">2</output><button type="button" id="pp" data-d="1">+</button></div></div>
         <h2 data-t="day"></h2>
@@ -357,7 +359,7 @@ input:focus-visible+.sw{outline:3px solid var(--teal);outline-offset:2px}
 <script>
 {
 const S = {
-fr:{sample:"Exemple de démonstration : café, menu et prix fictifs.",loading:"Chargement du café 3D…",nogl:"Votre appareil ne peut pas afficher la 3D. Utilisez le plan du café.",
+fr:{custom:"✨ Chaque site de réservation est personnalisé pour chaque client : à partir des photos de votre établissement, nous le transformons en lieu 3D animé, comme celui-ci.",sample:"Exemple de démonstration : café, menu et prix fictifs.",loading:"Chargement du café 3D…",nogl:"Votre appareil ne peut pas afficher la 3D. Utilisez le plan du café.",
  hall:"Touchez une table pour vous y asseoir. Glissez pour tourner autour du café.",seatHint:"Glissez pour regarder autour de vous.",place:"Café · brunch · terrasse",
  s1:"Quand",s2:"Table",s3:"Menu",s4:"Confirmer",people:"Combien de personnes ?",ppl:"{n} personne(s)",bigG:"Plus de 8 ? Appelez-nous.",less:"Moins",more:"Plus",
  day:"Quel jour ?",today:"Auj.",tomorrow:"Demain",time:"À quelle heure ?",morning:"Matin",noon:"Midi et après-midi",evening:"Soir",
@@ -383,7 +385,7 @@ fr:{sample:"Exemple de démonstration : café, menu et prix fictifs.",loading:"C
  mNote:"Démo : aucune vraie réservation, rien n'a été envoyé. Sur le vrai site du café, les tables sont mises à jour en direct et le client reçoit un SMS de confirmation.",
  canvas:"Café en 3D",menuB:"MENU",
  wa:"Bonjour Majdimumbildung, j'ai vu la démo café 3D. Je voudrais la même chose pour mon café."},
-ar:{sample:"مثال توضيحي: المقهى والقائمة والأسعار غير حقيقية.",loading:"جارٍ تحميل المقهى ثلاثي الأبعاد…",nogl:"جهازك لا يستطيع عرض الأبعاد الثلاثية. استعمل مخطط المقهى.",
+ar:{custom:"✨ كل موقع حجز يُصمَّم خصيصًا لكل عميل: نحوّل صور مكانك إلى مكان ثلاثي الأبعاد متحرّك، مثل هذا.",sample:"مثال توضيحي: المقهى والقائمة والأسعار غير حقيقية.",loading:"جارٍ تحميل المقهى ثلاثي الأبعاد…",nogl:"جهازك لا يستطيع عرض الأبعاد الثلاثية. استعمل مخطط المقهى.",
  hall:"المس طاولة لتجلس إليها. اسحب للدوران حول المقهى.",seatHint:"اسحب للنظر حولك.",place:"مقهى · فطور متأخر · تراس",
  s1:"متى",s2:"الطاولة",s3:"القائمة",s4:"التأكيد",people:"كم عدد الأشخاص؟",ppl:"عدد الأشخاص: {n}",bigG:"أكثر من 8؟ اتصل بنا.",less:"أقل",more:"أكثر",
  day:"أي يوم؟",today:"اليوم",tomorrow:"غدًا",time:"في أي ساعة؟",morning:"الصباح",noon:"الظهر وبعد الظهر",evening:"المساء",
@@ -409,7 +411,7 @@ ar:{sample:"مثال توضيحي: المقهى والقائمة والأسعا�
  mNote:"تجريبي: لم يتم أي حجز حقيقي ولم يُرسل أي شيء. في الموقع الحقيقي للمقهى، تُحدَّث الطاولات مباشرة ويتلقى الزبون رسالة تأكيد.",
  canvas:"مقهى ثلاثي الأبعاد",menuB:"القائمة",
  wa:"مرحبًا Majdimumbildung، شاهدت عرض المقهى ثلاثي الأبعاد. أريد الشيء نفسه لمقهاي."},
-en:{sample:"Demo example: café, menu and prices are fictional.",loading:"Loading the 3D café…",nogl:"Your device can't show 3D. Use the café plan.",
+en:{custom:"✨ Every client's booking site is custom-made: from photos of your place, we turn it into an animated 3D space, like this one.",sample:"Demo example: café, menu and prices are fictional.",loading:"Loading the 3D café…",nogl:"Your device can't show 3D. Use the café plan.",
  hall:"Tap a table to sit at it. Drag to move around the café.",seatHint:"Drag to look around you.",place:"Coffee · brunch · terrace",
  s1:"When",s2:"Table",s3:"Menu",s4:"Confirm",people:"How many people?",ppl:"{n} people",bigG:"More than 8? Call us.",less:"Fewer",more:"More",
  day:"Which day?",today:"Today",tomorrow:"Tomorrow",time:"What time?",morning:"Morning",noon:"Lunch and afternoon",evening:"Evening",
