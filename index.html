@@ -269,7 +269,7 @@ header.hide{transform:translateY(-100%)}
 .cap{min-width:0;flex:0 1 340px;text-align:center;font-weight:700;font-size:19px;margin:0;transition:opacity .3s,transform .3s}
 .cap.chg{opacity:0;transform:translateY(8px)}
 .note{font-size:14px;color:var(--mut)}
-.c3d{display:flex;justify-content:center;margin-top:28px;padding-inline:16px}
+.c3d{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px;padding-inline:16px}
 .c3d .btn{border-color:var(--yel);color:var(--yel)}
 .c3d .btn::after{background:var(--yel)}
 .c3d .btn:hover{color:#0b1433}
@@ -663,7 +663,7 @@ footer{background:#081030;padding:clamp(40px,6vw,70px) max(5vw,16px) 28px;overfl
     <p class="cap" id="cap" aria-live="polite">Hôtel : chambres et réservation</p>
     <button class="rbtn" type="button" id="next" aria-label="Suivant"><svg aria-hidden="true"><use href="#arr"/></svg></button>
   </div>
-  <div class="c3d rv"><a class="btn ghost mag" id="c3d" href="cinema.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5l5 2.5-5 2.5Z" fill="currentColor"/></svg><span data-i="c3d">Nouveau : essayez la démo cinéma 3D</span></a></div>
+  <div class="c3d rv"><a class="btn ghost mag" id="c3d" href="cinema.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5l5 2.5-5 2.5Z" fill="currentColor"/></svg><span data-i="c3d">Nouveau : essayez la démo cinéma 3D</span></a><a class="btn ghost mag" id="h3d" href="hotel.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3 8 3v16M2 21h20M9 21v-4h6v4M8 8h2M14 8h2M8 12h2M14 12h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span data-i="h3d">Démo hôtel 3D</span></a><a class="btn ghost mag" id="f3d" href="cafe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5ZM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2.5c-1 1.5 1 2 0 3.5M12 2.5c-1 1.5 1 2 0 3.5M3 22h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="f3d">Démo café 3D</span></a></div>
 </section>
 
 <section class="band" id="pourquoi">
@@ -811,7 +811,7 @@ q4:"ماذا عليّ أن أحضّر؟",a4:"شعاركم إن وُجد، بعض
 q5:"لا أعرف شيئًا عن الإنترنت. هل هذه مشكلة؟",a5:"إطلاقًا. نشرح كل شيء ببساطة، خطوة بخطوة، ويمكنكم مراسلتنا في أي وقت.",
 k0:"لنتحدّث عن مشروعكم",k1:"الأسرع هو واتساب. املؤوا هذه الخانات وستكون رسالتكم جاهزة للإرسال.",k2:"واتساب والهاتف",k3:"نسخ الرقم",
 k4:"اسمكم",k5:"نشاطكم",k6:"المدينة والبلد",k7:"ما تحتاجونه (موقع، تطبيق، فكرة…)",k8:"أرسل عبر واتساب",
-c3d:"جديد: جرّب عرض السينما ثلاثي الأبعاد",o1:"مقهى أو مطعم",o2:"فندق",o3:"سينما",o4:"متجر",o5:"آخر",ft:"مواقع إلكترونية وتطبيقات",up:"إلى الأعلى"},
+c3d:"جديد: جرّب عرض السينما ثلاثي الأبعاد",h3d:"عرض الفندق ثلاثي الأبعاد",f3d:"عرض المقهى ثلاثي الأبعاد",o1:"مقهى أو مطعم",o2:"فندق",o3:"سينما",o4:"متجر",o5:"آخر",ft:"مواقع إلكترونية وتطبيقات",up:"إلى الأعلى"},
 en:{n1:"Services",n2:"Examples",n3:"Prices",n4:"Contact",
 h1a:"Websites and apps for",h1b:"at low prices.",
 h2:"Online menus, bookings, showtimes, orders on WhatsApp: we build the website or app that brings more customers through your door. In Arabic, French and English.",
@@ -842,7 +842,7 @@ q4:"What do I need to prepare?",a4:"Your logo if you have one, a few photos, and
 q5:"I know nothing about the internet. Is that a problem?",a5:"Not at all. We explain everything simply, step by step, and you can message us at any time.",
 k0:"Let's talk about your project",k1:"WhatsApp is the fastest. Fill in these lines and your message is ready to send.",k2:"WhatsApp and phone",k3:"Copy the number",
 k4:"Your name",k5:"Your business",k6:"City and country",k7:"What you need (website, app, idea…)",k8:"Send on WhatsApp",
-c3d:"New: try the 3D cinema demo",o1:"Café or restaurant",o2:"Hotel",o3:"Cinema",o4:"Shop",o5:"Other",ft:"Websites and apps",up:"Back to top"}
+c3d:"New: try the 3D cinema demo",h3d:"3D hotel demo",f3d:"3D café demo",o1:"Café or restaurant",o2:"Hotel",o3:"Cinema",o4:"Shop",o5:"Other",ft:"Websites and apps",up:"Back to top"}
 };
 const fr = {};
 document.querySelectorAll("[data-i]").forEach(e => { if (!(e.dataset.i in fr)) fr[e.dataset.i] = e.innerHTML; });
@@ -1186,7 +1186,7 @@ function apply(l){
   burger.setAttribute("aria-label", L.menu);
   $("#cap").textContent = items[mod(idx, N)].querySelector("figcaption").textContent;
   $("#copied").textContent = "";
-  $("#c3d").href = "cinema.html#" + l;
+  $("#c3d").href = "cinema.html#" + l; $("#h3d").href = "hotel.html#" + l; $("#f3d").href = "cafe.html#" + l;
   splitHeads(); watch();
   setWord(wi, false);
   renderPlans(); setRegion(region, false); updateForm();

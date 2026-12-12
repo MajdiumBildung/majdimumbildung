@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démo hôtel 3D</title>
+<meta name="claude:search" content="Interactive 3D seaside hotel booking demo for a fictional hotel. Visitors orbit a hotel at sunset or night with a pool, palm trees and the sea, tap a window to fly into the room and look out at the view or turn to see the bed, then book in four steps: dates calendar with nightly prices, room type and room number, extras like breakfast and airport transfer, and a full price summary. Arabic, French and English. Hotel reservation, room picker, booking engine.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#0b1433">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800;900&family=Red+Hat+Text:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07091a;--panel:#0d1230;--card:#131a42;--line:#26306a;--yel:#f7e463;--red:#e8452c;--teal:#4fc1c6;--blue:#3b4fd8;--ink:#f3f5ff;--mut:#aeb7e0;
+--head:"Red Hat Display","IBM Plex Sans Arabic",system-ui,sans-serif;--text:"Red Hat Text","IBM Plex Sans Arabic",system-ui,sans-serif;--spring:cubic-bezier(.2,1.6,.4,1)}
+:root:lang(ar){--head:"IBM Plex Sans Arabic","Red Hat Display",system-ui,sans-serif;--text:"IBM Plex Sans Arabic","Red Hat Text",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--text);overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 410px}
+.view{position:relative;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1a2160,#07091a 70%)}
+#c{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+#c.pt{cursor:pointer}
+.top{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:10px;padding:12px max(16px,2vw);background:linear-gradient(#07091ae0,#07091a00);pointer-events:none}
+.top>*{pointer-events:auto}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 10px;border-radius:999px;background:#0d1230cc;border:1px solid var(--line);text-decoration:none;font-weight:700;font-size:15px;transition:transform .4s var(--spring),background-color .3s}
+.home:hover{transform:scale(1.05);background:var(--card)}
+.home svg{width:20px;height:20px}
+[dir=rtl] .home svg{transform:scaleX(-1)}
+.ttl{margin-inline-end:auto}
+.ttl b{display:block;font:900 clamp(18px,2.2vw,24px)/1.1 var(--head);text-shadow:0 2px 12px #000a}
+.ttl span{font-size:14px;color:var(--ink);opacity:.85;text-shadow:0 1px 8px #000}
+.langs{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:#0d1230cc}
+.langs button{min-width:42px;min-height:38px;border:0;border-radius:999px;background:none;color:var(--mut);font-weight:700;font-size:15px;cursor:pointer;padding:0 9px;transition:background-color .3s,color .3s}
+.langs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.nt{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#0d1230cc;display:grid;place-items:center;cursor:pointer;transition:transform .5s var(--spring)}
+.nt:hover{transform:rotate(-20deg) scale(1.08)}
+.nt svg{width:22px;height:22px}
+.hint{position:absolute;top:76px;left:50%;z-index:2;transform:translateX(-50%);max-width:calc(100% - 32px);padding:8px 16px;border-radius:999px;background:#0d1230e6;border:1px solid var(--line);font-size:14px;text-align:center;transition:transform .4s var(--spring)}
+.hint.pop{transform:translateX(-50%) scale(1.08);border-color:var(--yel)}
+.tip{position:absolute;z-index:4;pointer-events:none;padding:6px 12px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;white-space:nowrap;transform:translate(-50%,calc(-100% - 14px));opacity:0;transition:opacity .15s}
+.tip.on{opacity:1}
+.hud{position:absolute;left:50%;bottom:18px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:calc(100% - 24px);padding:10px;border-radius:22px;background:#0d1230f0;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.5);transform:translate(-50%,160%);transition:transform .6s var(--spring)}
+.hud.on{transform:translate(-50%,0)}
+.hud .where{flex:1 1 100%;text-align:center;font-weight:700;padding:2px 8px}
+.hud .where small{display:block;font-weight:500;color:var(--mut);font-size:13px}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;transition:transform .4s var(--spring),background-color .3s,color .3s,border-color .3s}
+.b:hover{transform:scale(1.05)}
+.b:active{transform:scale(.94)}
+.b:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.b.y{background:var(--yel);border-color:var(--yel);color:#0b1433}
+.b.r{background:var(--red);border-color:var(--red);color:#fff}
+.b.ic{width:46px;padding:0}
+.b svg{width:20px;height:20px;flex:none}
+[dir=rtl] .b.ic svg{transform:scaleX(-1)}
+.load{position:absolute;inset:0;z-index:5;display:grid;place-items:center;align-content:center;gap:16px;background:var(--bg);transition:opacity .8s,visibility .8s}
+.load.done{opacity:0;visibility:hidden}
+.load i{width:54px;height:54px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--yel);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.nogl{position:absolute;inset:0;display:none;place-items:center;padding:24px;text-align:center;color:var(--mut)}
+.panel{background:var(--panel);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.ps{flex:1;overflow:auto;padding:20px 20px 24px;display:flex;flex-direction:column;gap:16px}
+.ps h2{font:800 15px/1.3 var(--text);color:var(--mut);margin:4px 0 0}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:58px;height:58px;flex:none;border-radius:16px;background:linear-gradient(180deg,#f6a35f 0 45%,#2a7fb0 45% 100%);position:relative;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.logo::before{content:"";position:absolute;left:50%;top:22%;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#ffe9a3}
+.logo::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-6px;height:22px;background:repeating-radial-gradient(circle at 50% 120%,#5fb2d9 0 4px,#2a7fb0 4px 8px)}
+.brand b{display:block;font:900 22px/1.15 var(--head)}
+.brand span{color:var(--mut);font-size:14px}
+.brand .st{color:var(--yel);letter-spacing:2px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.steps button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;padding:6px 4px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-size:12px;font-weight:700;color:var(--mut);transition:background-color .3s,border-color .3s,color .3s,transform .4s var(--spring)}
+.steps button i{font:900 16px/1 var(--head);font-style:normal;color:var(--ink)}
+.steps button[aria-current=step]{background:var(--yel);border-color:var(--yel);color:#0b1433}
+.steps button[aria-current=step] i{color:#0b1433}
+.steps button.ok:not([aria-current=step]){border-color:var(--teal)}
+.steps button:disabled{opacity:.4;cursor:not-allowed}
+.sec{display:none;flex-direction:column;gap:14px}
+.sec.on{display:flex;animation:sin .45s ease}
+@keyframes sin{from{opacity:0;transform:translateY(12px)}}
+.cal{background:#0a0e28;border-radius:18px;padding:10px}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.calh b{font:800 17px/1 var(--head);text-transform:capitalize}
+.calh button{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);cursor:pointer;display:grid;place-items:center}
+.calh button:disabled{opacity:.3;cursor:default}
+.calh svg{width:18px;height:18px}
+[dir=rtl] .calh svg{transform:scaleX(-1)}
+.wk,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.wk span{text-align:center;font-size:12px;font-weight:700;color:var(--mut);padding:2px 0 4px}
+.days button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;padding:2px 0;border:0;border-radius:10px;background:var(--card);cursor:pointer;line-height:1.1;transition:background-color .2s,transform .3s var(--spring)}
+.days button:hover:not(:disabled){transform:scale(1.08)}
+.days b{font-size:15px}
+.days small{font-size:10px;color:var(--mut);font-weight:700}
+.days button.full{background:#1c1130}
+.days button.full small{color:#ff8a76}
+.days button.rng{background:#22407a}
+.days button.in,.days button.out{background:var(--yel);color:#0b1433}
+.days button.in small,.days button.out small{color:#0b1433}
+.days button:disabled{opacity:.25;cursor:default;background:none}
+.note{font-size:13px;color:var(--mut);margin:0}
+.range{font-weight:700;margin:0;min-height:24px}
+.cnt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;background:var(--card);border-radius:14px}
+.cnt small{display:block;color:var(--mut);font-size:13px}
+.stp{display:flex;align-items:center;gap:8px}
+.stp button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:#0a0e28;font:800 22px/1 var(--head);cursor:pointer;transition:transform .3s var(--spring)}
+.stp button:active{transform:scale(.85)}
+.stp button:disabled{opacity:.3}
+.stp output{min-width:26px;text-align:center;font:900 22px/1 var(--head)}
+.tcard{display:flex;gap:12px;width:100%;text-align:start;padding:12px;border:2px solid var(--line);border-radius:18px;background:var(--card);cursor:pointer;transition:border-color .3s,background-color .3s,transform .4s var(--spring)}
+.tcard:hover{transform:translateY(-3px)}
+.tcard[aria-pressed=true]{border-color:var(--yel);background:#1d2558}
+.tcard.off{opacity:.6}
+.ti{width:66px;height:80px;flex:none;border-radius:14px;position:relative;overflow:hidden}
+.ti.std{background:linear-gradient(180deg,#9ed4e6 0 40%,#3f8f5a 40% 70%,#4fd6e0 70%)}
+.ti.dlx{background:linear-gradient(180deg,#f3a26a 0 45%,#2a7fb0 45%)}
+.ti.ste{background:linear-gradient(180deg,#3a2f7a 0 45%,#c98a4a 45% 52%,#2a6f9f 52%)}
+.ti::after{content:"";position:absolute;left:8px;right:8px;bottom:8px;height:16px;border-radius:5px 5px 2px 2px;background:#f3f5ff;box-shadow:0 -7px 0 -2px #e8452c}
+.ti.dlx::before,.ti.ste::before{content:"";position:absolute;left:50%;top:18%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#ffe9a3}
+.tb{display:flex;flex-direction:column;gap:2px}
+.tb b{font:800 17px/1.2 var(--head)}
+.tb small{font-size:13px;color:var(--mut)}
+.tb .tp{font-size:14px;color:var(--mut)}
+.tb .tp bdi{font:900 20px/1.2 var(--head);color:var(--yel)}
+.good{color:#7de3a0;font-size:13px;font-weight:700}
+.bad{color:#ff8a76;font-size:13px;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend i{width:16px;height:14px;border-radius:4px}
+.fp{background:#0a0e28;border-radius:16px;padding:10px}
+.fr{display:flex;align-items:center;gap:6px;margin:3px 0}
+.fr>span{width:14px;font-size:12px;font-weight:700;color:var(--mut);text-align:center;flex:none}
+.fb{flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:3px;direction:ltr}
+.fb.s5{grid-template-columns:repeat(5,1fr)}
+.rm{height:32px;padding:0;border:0;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;transition:transform .3s var(--spring),background-color .3s,box-shadow .3s}
+.rm:hover{transform:scale(1.15)}
+.rm.free{background:#ffcf7a;color:#3a2a08}
+.rm.other{background:#3d4268;color:#9aa2cc}
+.rm.sold{background:#171b38;color:#4a5080}
+.rm.me{background:var(--yel);color:#0b1433;box-shadow:0 0 12px var(--yel)}
+.rm.vw{outline:2px solid var(--teal);outline-offset:1px}
+.ex{display:flex;align-items:center;gap:12px;padding:12px;border:2px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;transition:border-color .3s}
+.ex:has(input:checked){border-color:var(--yel)}
+.ex input{position:absolute;opacity:0;width:1px;height:1px}
+.sw{width:46px;height:28px;flex:none;border-radius:999px;background:#0a0e28;border:2px solid var(--line);position:relative;transition:background-color .3s}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:var(--mut);transition:transform .4s var(--spring),background-color .3s}
+input:checked+.sw{background:var(--yel);border-color:var(--yel)}
+input:checked+.sw::after{background:#0b1433;transform:translateX(18px)}
+[dir=rtl] input:checked+.sw::after{transform:translateX(-18px)}
+input:focus-visible+.sw{outline:3px solid var(--teal);outline-offset:2px}
+.et{flex:1;display:flex;flex-direction:column}
+.et b{font-size:15px}
+.et small{font-size:13px;color:var(--mut)}
+.ep{font-weight:800;color:var(--yel);white-space:nowrap}
+.fld{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+.fld input,.fld select,.fld textarea{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#0a0e28;font-weight:500;font-size:16px}
+.fld textarea{min-height:76px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--teal);outline:0}
+.err{color:#ff8a76;font-size:13px;font-weight:700;min-height:0}
+.row2{display:flex;gap:8px}
+.row2 input{flex:1}
+.msg{font-size:13px;font-weight:700}
+.sum{background:#0a0e28;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.sum div{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.sum .n{font-size:13px;color:var(--mut);padding-inline-start:10px}
+.sum .d{color:#7de3a0}
+.sum .t{border-top:1px solid var(--line);padding-top:8px;margin-top:4px;font-weight:800}
+.sum .t bdi{font:900 22px/1 var(--head);color:var(--yel)}
+.foot{flex:none;padding:12px 20px 14px;border-top:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:10px;box-shadow:0 -12px 30px rgba(0,0,0,.25)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;color:var(--mut)}
+.tot b{font:900 28px/1 var(--head);color:var(--yel)}
+.nav{display:flex;gap:8px}
+.nav .b.y{flex:1;min-height:52px;font-size:17px}
+.cta{font-size:14px;color:var(--mut);text-align:center;margin:0}
+.cta a{color:var(--yel);font-weight:700}
+.modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:#03040ccc;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.modal.on{opacity:1;visibility:visible}
+.box{width:min(480px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:26px;transform:scale(.85) translateY(30px);transition:transform .5s var(--spring)}
+.modal.on .box{transform:none}
+.box h3{font:900 26px/1.15 var(--head);margin:0 0 12px}
+.ticket{background:var(--yel);color:#0b1433;border-radius:16px;padding:16px 18px;margin:14px 0;position:relative;font-weight:700;line-height:1.6}
+.ticket::before,.ticket::after{content:"";position:absolute;top:58px;width:22px;height:22px;border-radius:50%;background:var(--panel)}
+.ticket::before{left:-11px}.ticket::after{right:-11px}
+.ticket b{display:block;font:900 24px/1.2 var(--head)}
+.ticket .ref{display:flex;justify-content:space-between;border-bottom:2px dashed #0b143355;padding-bottom:8px;margin-bottom:8px;font-size:14px}
+.box p{color:var(--mut);font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+@media(max-width:900px){
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ .panel{border-inline-start:0;border-top:1px solid var(--line);height:52vh}
+ .ps{padding:14px 16px 18px}
+ .foot{padding:10px 16px 12px;gap:8px}
+ .foot .cta{display:none}
+ .ttl span{display:none}
+ .hud{bottom:10px;padding:8px;gap:6px}
+ .hud .b{min-height:44px;padding:6px 12px}
+ .hint{top:68px;font-size:13px}
+}
+@media(max-width:560px){.home span{display:none}.home{padding:6px 12px}.ttl b{font-size:17px}.top{gap:6px;padding:10px}.langs button{min-width:36px;padding:0 6px}.nt{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <canvas id="c" aria-label="Hôtel en 3D"></canvas>
+    <div class="top">
+      <a class="home" href="index.html" id="home" aria-label="Majdimumbildung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Majdimumbildung</span></a>
+      <div class="ttl"><b>Hôtel Azura</b><span data-t="sample">Exemple de démonstration : hôtel, chambres et prix fictifs.</span></div>
+      <button class="nt" type="button" id="nt" aria-label="Jour / nuit"><svg viewBox="0 0 24 24" aria-hidden="true" id="ntI"></svg></button>
+      <div class="langs" role="group" aria-label="Langue / اللغة / Language">
+        <button type="button" data-l="ar" lang="ar" aria-pressed="false">عربي</button>
+        <button type="button" data-l="fr" aria-pressed="true">FR</button>
+        <button type="button" data-l="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <div class="hint" id="hint" role="status"></div>
+    <div class="tip" id="tip"></div>
+    <div class="hud" id="hud">
+      <div class="where" id="where"></div>
+      <button class="b ic" type="button" id="pv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="b y" type="button" id="pick"></button>
+      <button class="b ic" type="button" id="nx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="b" type="button" id="turn"></button>
+      <button class="b" type="button" id="back" data-t="backHotel"></button>
+    </div>
+    <div class="load" id="load"><i></i><span data-t="loading">Chargement…</span></div>
+    <div class="nogl" id="nogl" data-t="nogl"></div>
+  </div>
+
+  <aside class="panel">
+    <div class="ps" id="ps">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div><b>Hôtel Azura</b><span><span class="st" aria-label="4/5">★★★★</span> · <span data-t="place"></span></span></div>
+      </div>
+      <nav class="steps" id="steps">
+        <button type="button" data-s="0"><i>1</i><span data-t="s1"></span></button>
+        <button type="button" data-s="1"><i>2</i><span data-t="s2"></span></button>
+        <button type="button" data-s="2"><i>3</i><span data-t="s3"></span></button>
+        <button type="button" data-s="3"><i>4</i><span data-t="s4"></span></button>
+      </nav>
+
+      <section class="sec" data-sec="0">
+        <h2 data-t="when"></h2>
+        <div class="cal">
+          <div class="calh">
+            <button type="button" id="cpv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <b id="mon"></b>
+            <button type="button" id="cnx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <div class="wk" id="wk" aria-hidden="true"></div>
+          <div class="days" id="days"></div>
+        </div>
+        <p class="range" id="range" role="status"></p>
+        <h2 data-t="who"></h2>
+        <div class="cnt"><div><b data-t="adults"></b></div><div class="stp"><button type="button" data-g="a" data-d="-1">−</button><output id="ad">2</output><button type="button" data-g="a" data-d="1">+</button></div></div>
+        <div class="cnt"><div><b data-t="kids"></b><small data-t="kidsAge"></small></div><div class="stp"><button type="button" data-g="k" data-d="-1">−</button><output id="kd">0</output><button type="button" data-g="k" data-d="1">+</button></div></div>
+      </section>
+
+      <section class="sec" data-sec="1">
+        <h2 data-t="types"></h2>
+        <div class="sec on" id="types" style="gap:10px"></div>
+        <h2 data-t="rooms"></h2>
+        <ul class="legend">
+          <li><i style="background:#ffcf7a"></i><span data-t="lFree"></span></li>
+          <li><i style="background:#3d4268"></i><span data-t="lOther"></span></li>
+          <li><i style="background:#171b38;border:1px solid #4a5080"></i><span data-t="lSold"></span></li>
+          <li><i style="background:#f7e463"></i><span data-t="lMine"></span></li>
+        </ul>
+        <div class="fp" id="fp"></div>
+        <p class="note" id="roomNote"></p>
+      </section>
+
+      <section class="sec" data-sec="2">
+        <h2 data-t="ext"></h2>
+        <div class="sec on" id="exts" style="gap:8px"></div>
+        <label class="fld"><span data-t="arr"></span><select id="arr"></select></label>
+        <label class="fld"><span data-t="req"></span><textarea id="req" maxlength="300"></textarea></label>
+      </section>
+
+      <section class="sec" data-sec="3">
+        <h2 data-t="you"></h2>
+        <label class="fld"><span data-t="name"></span><input id="nm" autocomplete="name" maxlength="80"><span class="err" id="eNm"></span></label>
+        <label class="fld"><span data-t="phone"></span><input id="ph" type="tel" autocomplete="tel" maxlength="24" inputmode="tel"><span class="err" id="ePh"></span></label>
+        <p class="note" data-t="demoNote"></p>
+        <h2 data-t="pay"></h2>
+        <label class="ex"><input type="radio" name="pay" value="hotel" checked><span class="sw"></span><span class="et"><b data-t="payH"></b><small data-t="payHD"></small></span></label>
+        <label class="ex"><input type="radio" name="pay" value="now"><span class="sw"></span><span class="et"><b data-t="payN"></b><small data-t="payND"></small></span></label>
+        <label class="fld"><span data-t="promo"></span><span class="row2"><input id="promo" maxlength="20" autocapitalize="characters"><button class="b" type="button" id="promoB" data-t="apply"></button></span><span class="msg" id="promoM"></span></label>
+        <h2 data-t="sum"></h2>
+        <div class="sum" id="sum"></div>
+        <p class="note" id="cancel"></p>
+      </section>
+    </div>
+    <div class="foot">
+      <div class="tot"><span id="totL"></span><b id="tot">—</b></div>
+      <div class="nav"><button class="b" type="button" id="bk" data-t="back"></button><button class="b y" type="button" id="go"></button></div>
+      <p class="cta"><span data-t="ctaQ"></span> <a class="wal" href="https://wa.me/21626988097" data-t="ctaA"></a></p>
+    </div>
+  </aside>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="box">
+    <h3 id="mt" data-t="mTitle"></h3>
+    <div class="ticket" id="ticket"></div>
+    <p data-t="mNote"></p>
+    <div class="acts">
+      <a class="b y wal" href="https://wa.me/21626988097" data-t="ctaA"></a>
+      <button class="b" type="button" id="mclose" data-t="close"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const S = {
+fr:{sample:"Exemple de démonstration : hôtel, chambres et prix fictifs.",loading:"Chargement de l'hôtel 3D…",nogl:"Votre appareil ne peut pas afficher la 3D. Utilisez le plan des chambres.",
+ hall:"Touchez une fenêtre pour entrer dans la chambre. Glissez pour tourner autour de l'hôtel.",roomHint:"Glissez pour regarder autour de vous.",place:"Bord de mer",
+ s1:"Dates",s2:"Chambre",s3:"Options",s4:"Confirmer",when:"Vos dates",pickIn:"Choisissez la date d'arrivée.",pickOut:"Choisissez maintenant la date de départ.",
+ maxN:"14 nuits maximum.",noRoom:"Une de ces nuits est complète. Choisissez d'autres dates.",full:"Complet",prevM:"Mois précédent",nextM:"Mois suivant",
+ who:"Voyageurs",adults:"Adultes",kids:"Enfants",kidsAge:"Moins de 12 ans",less:"Moins",more:"Plus",big:"Pour plus de 6 personnes, contactez l'hôtel.",
+ types:"Type de chambre",rooms:"Choisissez le numéro de chambre (facultatif)",
+ std:"Chambre Standard",dlx:"Deluxe vue mer",ste:"Suite familiale",
+ stdD:"24 m² · grand lit ou 2 lits · vue jardin et piscine",dlxD:"32 m² · balcon face à la mer · lit king size",steD:"55 m² · 2 chambres + salon · grande terrasse vue mer",
+ stdC:"2 adultes + 1 enfant",dlxC:"3 personnes",steC:"Jusqu'à 6 personnes",
+ perN:"/ nuit en moyenne",left:"Disponibles : {n}",soldT:"Complet pour ces dates",small:"Trop petite pour {n} personnes",stay:"{a} : {p} DT",
+ lFree:"Libre",lOther:"Autre type",lSold:"Occupée",lMine:"Votre chambre",
+ auto:"Sans choix, la meilleure chambre libre vous sera attribuée.",chosen:"Chambre {n} choisie.",floor:"Étage",room:"Chambre",
+ ext:"Options du séjour",bf:"Petit-déjeuner buffet",hb:"Dîner (demi-pension)",tr:"Transfert depuis l'aéroport",lc:"Départ tardif (14 h)",spa:"Spa et hammam",cel:"Pack fête (fleurs + gâteau)",cot:"Lit bébé",
+ pPN:"{a} DT / adulte / nuit · {k} DT / enfant",pOnce:"{p} DT",pAd:"{p} DT / adulte",pFree:"Gratuit",
+ arr:"Heure d'arrivée",arrLate:"Après minuit",req:"Demande spéciale",reqPh:"Ex. : chambre calme, étage élevé…",
+ you:"Vos coordonnées",name:"Nom complet",phone:"Téléphone",demoNote:"Démo : rien n'est envoyé.",errName:"Écrivez votre nom.",errPhone:"Écrivez un numéro de téléphone valide.",
+ pay:"Paiement",payH:"Payer à l'hôtel",payHD:"Rien à payer maintenant",payN:"Payer en ligne",payND:"−5 % sur la chambre",
+ promo:"Code promo",promoPh:"Essayez DEMO10",apply:"Appliquer",promoOk:"Code appliqué : −10 % sur la chambre.",promoBad:"Ce code n'existe pas.",
+ sum:"Récapitulatif",roomL:"Chambre {n} · {t}",roomAuto:"{t} · numéro attribué à l'arrivée",tax:"Taxe de séjour",disP:"Code promo −10 %",disN:"Paiement en ligne −5 %",
+ total:"Total",fromL:"À partir de · {a}",totalN:"Total · {a}",cancel:"Annulation gratuite jusqu'au {d}.",cancelNo:"Arrivée proche : cette réservation n'est pas remboursable.",
+ next0:"Voir les chambres",next:"Continuer",confirm:"Confirmer la réservation",back:"Retour",
+ pick:"Choisir cette chambre",unpick:"Retirer cette chambre",takenBtn:"Occupée pour vos dates",tooSmallBtn:"Trop petite",
+ where:"Chambre {n} · {t}",wPrice:"{p} DT / nuit en moyenne pour vos dates",wTaken:"Occupée pour vos dates, mais vous pouvez voir la vue.",
+ turnIn:"Voir la chambre",turnOut:"Voir la vue",backHotel:"Retour à l'hôtel",prev:"Chambre précédente",nextR:"Chambre suivante",night:"Jour / nuit",
+ ctaQ:"Vous avez un hôtel ?",ctaA:"Je veux ça pour mon hôtel",mTitle:"Réservation confirmée (démo)",ref:"Référence",guests:"Adultes : {a} · Enfants : {k}",
+ paidOnline:"Payé en ligne",payAtHotel:"À payer à l'hôtel",close:"Fermer",
+ mNote:"Démo : aucune vraie réservation, rien n'a été envoyé. Sur le vrai site de l'hôtel, les chambres et les prix sont gérés par l'hôtel, avec paiement sécurisé et e-mail de confirmation.",
+ canvas:"Hôtel en 3D",welcome:"Bienvenue",
+ wa:"Bonjour Majdimumbildung, j'ai vu la démo hôtel 3D. Je voudrais la même chose pour mon hôtel."},
+ar:{sample:"مثال توضيحي: الفندق والغرف والأسعار غير حقيقية.",loading:"جارٍ تحميل الفندق ثلاثي الأبعاد…",nogl:"جهازك لا يستطيع عرض الأبعاد الثلاثية. استعمل مخطط الغرف.",
+ hall:"المس نافذة لتدخل الغرفة. اسحب للدوران حول الفندق.",roomHint:"اسحب للنظر حولك.",place:"على شاطئ البحر",
+ s1:"التواريخ",s2:"الغرفة",s3:"الخيارات",s4:"التأكيد",when:"تواريخ إقامتك",pickIn:"اختر تاريخ الوصول.",pickOut:"اختر الآن تاريخ المغادرة.",
+ maxN:"14 ليلة كحدّ أقصى.",noRoom:"إحدى هذه الليالي محجوزة بالكامل. اختر تواريخ أخرى.",full:"محجوز",prevM:"الشهر السابق",nextM:"الشهر التالي",
+ who:"الضيوف",adults:"البالغون",kids:"الأطفال",kidsAge:"أقل من 12 سنة",less:"أقل",more:"أكثر",big:"لأكثر من 6 أشخاص، اتصل بالفندق.",
+ types:"نوع الغرفة",rooms:"اختر رقم الغرفة (اختياري)",
+ std:"غرفة عادية",dlx:"ديلوكس مطلّة على البحر",ste:"جناح عائلي",
+ stdD:"24 م² · سرير كبير أو سريران · إطلالة على الحديقة والمسبح",dlxD:"32 م² · شرفة أمام البحر · سرير كبير جدًا",steD:"55 م² · غرفتا نوم وصالون · شرفة كبيرة مطلّة على البحر",
+ stdC:"شخصان بالغان + طفل",dlxC:"3 أشخاص",steC:"حتى 6 أشخاص",
+ perN:"/ الليلة في المتوسط",left:"المتاح: {n}",soldT:"محجوزة بالكامل في هذه التواريخ",small:"لا تتّسع لـ {n} أشخاص",stay:"{a}: {p} د.ت",
+ lFree:"متاحة",lOther:"نوع آخر",lSold:"محجوزة",lMine:"غرفتك",
+ auto:"إذا لم تختر، نعطيك أفضل غرفة متاحة.",chosen:"تم اختيار الغرفة {n}.",floor:"الطابق",room:"الغرفة",
+ ext:"خيارات الإقامة",bf:"فطور البوفيه",hb:"العشاء (نصف إقامة)",tr:"النقل من المطار",lc:"مغادرة متأخرة (الساعة 14)",spa:"السبا والحمّام",cel:"باقة احتفال (ورود + كعكة)",cot:"سرير رضيع",
+ pPN:"{a} د.ت / بالغ / ليلة · {k} د.ت / طفل",pOnce:"{p} د.ت",pAd:"{p} د.ت / بالغ",pFree:"مجاني",
+ arr:"ساعة الوصول",arrLate:"بعد منتصف الليل",req:"طلب خاص",reqPh:"مثال: غرفة هادئة، طابق مرتفع…",
+ you:"معلوماتك",name:"الاسم الكامل",phone:"الهاتف",demoNote:"تجريبي: لا يتم إرسال أي شيء.",errName:"اكتب اسمك.",errPhone:"اكتب رقم هاتف صحيحًا.",
+ pay:"الدفع",payH:"الدفع في الفندق",payHD:"لا شيء تدفعه الآن",payN:"الدفع عبر الإنترنت",payND:"خصم 5٪ على الغرفة",
+ promo:"رمز التخفيض",promoPh:"جرّب DEMO10",apply:"تطبيق",promoOk:"تم تطبيق الرمز: خصم 10٪ على الغرفة.",promoBad:"هذا الرمز غير موجود.",
+ sum:"الملخّص",roomL:"الغرفة {n} · {t}",roomAuto:"{t} · يُحدَّد الرقم عند الوصول",tax:"ضريبة الإقامة",disP:"رمز التخفيض −10٪",disN:"الدفع عبر الإنترنت −5٪",
+ total:"المجموع",fromL:"ابتداءً من · {a}",totalN:"المجموع · {a}",cancel:"إلغاء مجاني حتى {d}.",cancelNo:"الوصول قريب: هذا الحجز غير قابل للاسترجاع.",
+ next0:"شاهد الغرف",next:"متابعة",confirm:"تأكيد الحجز",back:"رجوع",
+ pick:"اختر هذه الغرفة",unpick:"ألغِ هذه الغرفة",takenBtn:"محجوزة في تواريخك",tooSmallBtn:"صغيرة جدًا",
+ where:"الغرفة {n} · {t}",wPrice:"{p} د.ت لليلة في المتوسط لتواريخك",wTaken:"محجوزة في تواريخك، لكن يمكنك رؤية المنظر.",
+ turnIn:"شاهد الغرفة",turnOut:"شاهد المنظر",backHotel:"العودة إلى الفندق",prev:"الغرفة السابقة",nextR:"الغرفة التالية",night:"نهار / ليل",
+ ctaQ:"لديك فندق؟",ctaA:"أريد هذا لفندقي",mTitle:"تم تأكيد الحجز (تجريبي)",ref:"المرجع",guests:"البالغون: {a} · الأطفال: {k}",
+ paidOnline:"مدفوع عبر الإنترنت",payAtHotel:"يُدفع في الفندق",close:"إغلاق",
+ mNote:"تجريبي: لم يتم أي حجز حقيقي ولم يُرسل أي شيء. في الموقع الحقيقي للفندق، يدير الفندق الغرف والأسعار، مع دفع آمن وبريد تأكيد.",
+ canvas:"فندق ثلاثي الأبعاد",welcome:"مرحبًا بكم",
+ wa:"مرحبًا Majdimumbildung، شاهدت عرض الفندق ثلاثي الأبعاد. أريد الشيء نفسه لفندقي."},
+en:{sample:"Demo example: hotel, rooms and prices are fictional.",loading:"Loading the 3D hotel…",nogl:"Your device can't show 3D. Use the room plan.",
+ hall:"Tap a window to step into the room. Drag to move around the hotel.",roomHint:"Drag to look around you.",place:"Seaside",
+ s1:"Dates",s2:"Room",s3:"Extras",s4:"Confirm",when:"Your dates",pickIn:"Choose your arrival date.",pickOut:"Now choose your departure date.",
+ maxN:"14 nights maximum.",noRoom:"One of these nights is fully booked. Choose other dates.",full:"Full",prevM:"Previous month",nextM:"Next month",
+ who:"Guests",adults:"Adults",kids:"Children",kidsAge:"Under 12",less:"Fewer",more:"More",big:"For more than 6 guests, please contact the hotel.",
+ types:"Room type",rooms:"Pick your room number (optional)",
+ std:"Standard Room",dlx:"Deluxe Sea View",ste:"Family Suite",
+ stdD:"24 m² · king or twin beds · garden and pool view",dlxD:"32 m² · balcony facing the sea · king bed",steD:"55 m² · 2 bedrooms + lounge · large sea-view terrace",
+ stdC:"2 adults + 1 child",dlxC:"3 guests",steC:"Up to 6 guests",
+ perN:"/ night on average",left:"{n} left",soldT:"Fully booked for these dates",small:"Too small for {n} guests",stay:"{a}: {p} DT",
+ lFree:"Free",lOther:"Other type",lSold:"Booked",lMine:"Your room",
+ auto:"If you don't choose, we give you the best free room.",chosen:"Room {n} chosen.",floor:"Floor",room:"Room",
+ ext:"Stay extras",bf:"Buffet breakfast",hb:"Dinner (half board)",tr:"Airport transfer",lc:"Late check-out (2 pm)",spa:"Spa and hammam",cel:"Celebration pack (flowers + cake)",cot:"Baby cot",
+ pPN:"{a} DT / adult / night · {k} DT / child",pOnce:"{p} DT",pAd:"{p} DT / adult",pFree:"Free",
+ arr:"Arrival time",arrLate:"After midnight",req:"Special request",reqPh:"E.g. quiet room, high floor…",
+ you:"Your details",name:"Full name",phone:"Phone",demoNote:"Demo: nothing is sent.",errName:"Please write your name.",errPhone:"Please write a valid phone number.",
+ pay:"Payment",payH:"Pay at the hotel",payHD:"Nothing to pay now",payN:"Pay online",payND:"5% off the room",
+ promo:"Promo code",promoPh:"Try DEMO10",apply:"Apply",promoOk:"Code applied: 10% off the room.",promoBad:"This code doesn't exist.",
+ sum:"Summary",roomL:"Room {n} · {t}",roomAuto:"{t} · number given at arrival",tax:"City tax",disP:"Promo code −10%",disN:"Online payment −5%",
+ total:"Total",fromL:"From · {a}",totalN:"Total · {a}",cancel:"Free cancellation until {d}.",cancelNo:"Arrival is close: this booking can't be refunded.",
+ next0:"See the rooms",next:"Continue",confirm:"Confirm booking",back:"Back",
+ pick:"Choose this room",unpick:"Remove this room",takenBtn:"Booked on your dates",tooSmallBtn:"Too small",
+ where:"Room {n} · {t}",wPrice:"{p} DT / night on average for your dates",wTaken:"Booked on your dates, but you can see the view.",
+ turnIn:"See the room",turnOut:"See the view",backHotel:"Back to the hotel",prev:"Previous room",nextR:"Next room",night:"Day / night",
+ ctaQ:"Do you run a hotel?",ctaA:"I want this for my hotel",mTitle:"Booking confirmed (demo)",ref:"Reference",guests:"Adults: {a} · Children: {k}",
+ paidOnline:"Paid online",payAtHotel:"To pay at the hotel",close:"Close",
+ mNote:"Demo: no real booking, nothing was sent. On the hotel's real site, the hotel manages rooms and prices, with secure payment and a confirmation email.",
+ canvas:"3D hotel",welcome:"Welcome",
+ wa:"Hello Majdimumbildung, I saw the 3D hotel demo. I'd like the same for my hotel."}
+};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const RM = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) { return false; } })();
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let L = "fr";
+const t = (k, v) => (S[L][k] || S.fr[k] || "").replace(/\{(\w)\}/g, (_, x) => v && v[x] != null ? v[x] : "");
+const money = p => L === "ar" ? p + " د.ت" : p + " DT";
+const nightsTxt = n => L === "ar" ? (n === 1 ? "ليلة واحدة" : n === 2 ? "ليلتان" : n <= 10 ? n + " ليالٍ" : n + " ليلة") : L === "en" ? (n === 1 ? "1 night" : n + " nights") : (n === 1 ? "1 nuit" : n + " nuits");
+const LOC = {fr: "fr-FR", ar: "ar-TN-u-nu-latn", en: "en-GB"};
+const df = (d, o) => { try { return new Intl.DateTimeFormat(LOC[L], o).format(d); } catch(e) { return d.toDateString(); } };
+const DS = {weekday: "short", day: "numeric", month: "short"};
+const ARW = () => L === "ar" ? " ← " : " → ";
+
+/* ---------- dates ---------- */
+const DAY = 864e5, T0 = new Date(); T0.setHours(12, 0, 0, 0);
+const dayAt = n => { const d = new Date(T0); d.setDate(d.getDate() + n); return d; };
+const offOf = d => Math.round((d - T0) / DAY);
+
+/* ---------- rooms ---------- */
+const TYPES = {std: {base: 180, maxA: 2, maxP: 3, ty: 7.5}, dlx: {base: 260, maxA: 3, maxP: 3, ty: 14}, ste: {base: 420, maxA: 4, maxP: 6, ty: 19}};
+const TK = ["std", "dlx", "ste"];
+const H0 = 4, FH = 3.2, TOP = H0 + 5 * FH;
+const rooms = [];
+for (let f = 1; f <= 5; f++) { const n = f === 5 ? 5 : 10, w = 34 / n; for (let k = 0; k < n; k++) rooms.push({i: rooms.length, f, k, no: f * 100 + k + 1, type: f <= 2 ? "std" : f <= 4 ? "dlx" : "ste", w, x: -17 + w * (k + .5), y: H0 + (f - 1) * FH}); }
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+const HZ = 400;
+{ const R = rng(2026);
+  rooms.forEach(r => { const a = new Uint8Array(HZ); const g = r.type === "ste" ? 10 : r.type === "dlx" ? 7 : 6; let d = -Math.floor(R() * 5);
+    while (d < HZ) { d += Math.floor(R() * R() * g) + (R() < .25 ? Math.floor(R() * 4) : 0); const len = 1 + Math.floor(R() * R() * 7); for (let j = 0; j < len; j++, d++) if (d >= 0 && d < HZ) a[d] = 1; }
+    r.occ = a; });
+  [12, 13].forEach(d => rooms.forEach(r => r.occ[d] = 1));
+  [5, 16, 24, 37, 42].forEach(i => { rooms[i].occ[1] = 0; rooms[i].occ[2] = 0; });
+}
+const rate = (ty, o) => { const d = dayAt(o), wd = d.getDay(), m = d.getMonth(); let p = TYPES[ty].base; if (wd === 5 || wd === 6) p *= 1.2; if (m >= 5 && m <= 8) p *= 1.3; return Math.round(p / 5) * 5; };
+const nightFree = o => rooms.some(r => !r.occ[o]);
+const minRate = o => { const ps = TK.filter(ty => rooms.some(r => r.type === ty && !r.occ[o])).map(ty => rate(ty, o)); return ps.length ? Math.min(...ps) : 0; };
+
+/* ---------- state ---------- */
+let ci = 1, co = 3, picking = 0, adults = 2, kids = 0, type = null, room = -1, step = 0, mOff = 0;
+let viewing = -1, hover = -1, pay = "hotel", promoOn = false;
+const ext = {};
+const party = () => adults + kids;
+const nights = () => co - ci;
+const fits = ty => adults <= TYPES[ty].maxA && party() <= TYPES[ty].maxP;
+const freeFor = r => { for (let o = ci; o < co; o++) if (r.occ[o]) return false; return true; };
+const freeRooms = ty => rooms.filter(r => r.type === ty && freeFor(r));
+const stayCost = ty => { let s = 0; for (let o = ci; o < co; o++) s += rate(ty, o); return s; };
+const rstate = r => !freeFor(r) ? "sold" : (!fits(r.type) || (type && r.type !== type)) ? "other" : "free";
+const typeOk = () => type && fits(type) && freeRooms(type).length > 0;
+const EXT = [
+  {k: "bf", cost: () => (adults * 25 + kids * 12) * nights(), d: () => t("pPN", {a: 25, k: 12})},
+  {k: "hb", cost: () => (adults * 45 + kids * 22) * nights(), d: () => t("pPN", {a: 45, k: 22})},
+  {k: "tr", cost: () => 60, d: () => t("pOnce", {p: 60})},
+  {k: "lc", cost: () => 40, d: () => t("pOnce", {p: 40})},
+  {k: "spa", cost: () => 90 * adults, d: () => t("pAd", {p: 90})},
+  {k: "cel", cost: () => 75, d: () => t("pOnce", {p: 75})},
+  {k: "cot", cost: () => 0, d: () => t("pFree")}
+];
+EXT.forEach(e => ext[e.k] = false);
+
+function calc(){
+  if (!type) return null;
+  const nl = []; let roomT = 0;
+  for (let o = ci; o < co; o++) { const p = rate(type, o); roomT += p; nl.push([df(dayAt(o), DS), p]); }
+  const ex = EXT.filter(e => ext[e.k]).map(e => [t(e.k), e.cost()]);
+  const tax = 3 * adults * nights();
+  const dP = promoOn ? -Math.round(roomT * .1) : 0;
+  const dN = pay === "now" ? -Math.round((roomT + dP) * .05) : 0;
+  return {n: nights(), nl, roomT, ex, tax, dP, dN, total: roomT + ex.reduce((a, x) => a + x[1], 0) + tax + dP + dN};
+}
+
+/* ---------- panel ---------- */
+let hintTimer = 0;
+const baseHint = () => viewing >= 0 ? t("roomHint") : t("hall");
+function hint(msg, pop){
+  const h = $("#hint"); h.textContent = msg;
+  if (pop) { h.classList.remove("pop"); void h.offsetWidth; h.classList.add("pop"); clearTimeout(hintTimer); hintTimer = setTimeout(() => { h.classList.remove("pop"); h.textContent = baseHint(); }, 2600); }
+}
+
+function renderCal(){
+  const first = new Date(T0.getFullYear(), T0.getMonth() + mOff, 1, 12);
+  $("#mon").textContent = df(first, {month: "long", year: "numeric"});
+  $("#cpv").disabled = mOff <= 0; $("#cnx").disabled = mOff >= 11;
+  let w = ""; for (let i = 0; i < 7; i++) w += `<span>${df(new Date(2024, 0, 1 + i, 12), {weekday: "narrow"})}</span>`;
+  $("#wk").innerHTML = w;
+  const lead = (first.getDay() + 6) % 7, dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  let h = "<span></span>".repeat(lead);
+  for (let d = 1; d <= dim; d++) {
+    const dt = new Date(first.getFullYear(), first.getMonth(), d, 12), o = offOf(dt);
+    const off = o < 0 || o > 365, free = !off && nightFree(o);
+    const isIn = o === ci, isOut = !picking && o === co, inR = !picking && o > ci && o < co;
+    const cls = [isIn ? "in" : "", isOut ? "out" : "", inR ? "rng" : "", !off && !free ? "full" : ""].join(" ");
+    const pr = off ? "" : free ? String(minRate(o)) : t("full");
+    h += `<button type="button" data-o="${o}" class="${cls}"${off ? " disabled" : ""} aria-pressed="${isIn || isOut}" aria-label="${df(dt, {weekday: "long", day: "numeric", month: "long"})}${pr ? ", " + (free ? money(pr) : pr) : ""}"><b>${d}</b><small>${pr || "&nbsp;"}</small></button>`;
+  }
+  $("#days").innerHTML = h;
+  $("#range").textContent = picking ? t("pickOut") : `${df(dayAt(ci), DS)}${ARW()}${df(dayAt(co), DS)} · ${nightsTxt(nights())}`;
+}
+$("#days").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const o = +b.dataset.o;
+  if (picking && o > ci) {
+    if (o - ci > 14) { hint(t("maxN"), true); return; }
+    let ok = true; const old = co; co = o; ok = TK.some(ty => freeRooms(ty).length);
+    if (!ok) { co = old; hint(t("noRoom"), true); return; }
+    picking = 0;
+  } else {
+    if (!nightFree(o)) { hint(t("noRoom"), true); return; }
+    ci = o; co = o + 1; picking = 1;
+  }
+  afterChange();
+});
+$("#cpv").addEventListener("click", () => { mOff = Math.max(0, mOff - 1); renderCal(); });
+$("#cnx").addEventListener("click", () => { mOff = Math.min(11, mOff + 1); renderCal(); });
+$$(".stp button").forEach(b => b.addEventListener("click", () => {
+  const d = +b.dataset.d;
+  if (b.dataset.g === "a") adults = Math.max(1, Math.min(4, adults + d)); else kids = Math.max(0, Math.min(3, kids + d));
+  if (!TK.some(fits)) hint(t("big"), true);
+  afterChange();
+}));
+function afterChange(){
+  if (room >= 0 && (!freeFor(rooms[room]) || !fits(rooms[room].type))) room = -1;
+  if (type && !fits(type)) type = null;
+  refresh();
+}
+
+function renderGuests(){
+  $("#ad").textContent = adults; $("#kd").textContent = kids;
+  $$(".stp button").forEach(b => { const g = b.dataset.g, d = +b.dataset.d, v = g === "a" ? adults : kids;
+    b.disabled = d < 0 ? v <= (g === "a" ? 1 : 0) : v >= (g === "a" ? 4 : 3);
+    b.setAttribute("aria-label", `${d < 0 ? t("less") : t("more")} : ${t(g === "a" ? "adults" : "kids")}`); });
+}
+function renderTypes(){
+  $("#types").innerHTML = TK.map(ty => {
+    const fr = freeRooms(ty).length, ok = fits(ty), n = nights(), cost = stayCost(ty), avg = Math.round(cost / n);
+    const st = !ok ? `<span class="bad">${t("small", {n: party()})}</span>` : fr ? `<span class="good">${t("left", {n: fr})}</span>` : `<span class="bad">${t("soldT")}</span>`;
+    return `<button type="button" class="tcard${ok && fr ? "" : " off"}" data-ty="${ty}" aria-pressed="${type === ty}"><i class="ti ${ty}" aria-hidden="true"></i><span class="tb"><b>${t(ty)}</b><small>${t(ty + "D")}</small><small>👤 ${t(ty + "C")}</small><span class="tp"><bdi>${money(avg)}</bdi> ${t("perN")}</span><small>${t("stay", {a: nightsTxt(n), p: cost})}</small>${st}</span></button>`;
+  }).join("");
+}
+$("#types").addEventListener("click", e => {
+  const b = e.target.closest(".tcard"); if (!b) return;
+  const ty = b.dataset.ty;
+  if (!fits(ty)) { hint(t("small", {n: party()}), true); return; }
+  type = ty; if (room >= 0 && rooms[room].type !== ty) room = -1;
+  if (gl && mode === "hall") { orbit.goalY = TYPES[ty].ty; orbit.radius = Math.min(orbit.radius, 52); }
+  refresh();
+});
+
+const fp = $("#fp");
+fp.innerHTML = [5, 4, 3, 2, 1].map(f => `<div class="fr"><span>${f}</span><div class="fb${f === 5 ? " s5" : ""}">${rooms.filter(r => r.f === f).map(r => `<button type="button" class="rm" data-i="${r.i}">${r.no}</button>`).join("")}</div></div>`).join("");
+const pbtn = $$(".rm");
+fp.addEventListener("click", e => { const b = e.target.closest(".rm"); if (!b) return; const i = +b.dataset.i; if (gl) enterRoom(i); else toggleRoom(i); });
+function renderPlan(){
+  pbtn.forEach(b => { const r = rooms[+b.dataset.i], s = rstate(r);
+    b.className = "rm " + s + (room === r.i ? " me" : "") + (viewing === r.i ? " vw" : "");
+    b.setAttribute("aria-pressed", room === r.i);
+    b.setAttribute("aria-label", `${t("room")} ${r.no}, ${t(r.type)}, ${room === r.i ? t("lMine") : s === "sold" ? t("lSold") : s === "other" ? t("lOther") : t("lFree")}`); });
+  $("#roomNote").textContent = room >= 0 ? t("chosen", {n: rooms[room].no}) : t("auto");
+}
+
+function renderExtras(){
+  $("#exts").innerHTML = EXT.map(e => { const c = e.cost();
+    return `<label class="ex"><input type="checkbox" data-x="${e.k}"${ext[e.k] ? " checked" : ""}><span class="sw"></span><span class="et"><b>${t(e.k)}</b><small>${e.d()}</small></span><bdi class="ep">${c ? "+" + money(c) : t("pFree")}</bdi></label>`; }).join("");
+}
+$("#exts").addEventListener("change", e => { const x = e.target.dataset.x; if (x) { ext[x] = e.target.checked; renderFoot(); renderSum(); } });
+function renderArr(){
+  const v = $("#arr").value || "15:00";
+  let h = ""; for (let i = 14; i <= 23; i++) { const s = i + ":00"; h += `<option value="${s}">${s}</option>`; }
+  $("#arr").innerHTML = h + `<option value="late">${t("arrLate")}</option>`; $("#arr").value = v;
+}
+
+$$("input[name=pay]").forEach(r => r.addEventListener("change", () => { pay = r.value; renderFoot(); renderSum(); }));
+$("#promoB").addEventListener("click", () => {
+  const v = $("#promo").value.trim().toUpperCase(), m = $("#promoM");
+  if (!v) return;
+  promoOn = v === "DEMO10"; m.textContent = promoOn ? t("promoOk") : t("promoBad"); m.style.color = promoOn ? "#7de3a0" : "#ff8a76";
+  renderFoot(); renderSum();
+});
+function renderSum(){
+  const c = calc(); if (!c) { $("#sum").innerHTML = ""; return; }
+  const row = (a, b, cls) => `<div class="${cls || ""}"><span>${a}</span><bdi>${b}</bdi></div>`;
+  let h = row(room >= 0 ? t("roomL", {n: rooms[room].no, t: t(type)}) : t("roomAuto", {t: t(type)}), money(c.roomT));
+  h += c.nl.map(([d, p]) => row(d, money(p), "n")).join("");
+  h += c.ex.map(([a, p]) => row(a, p ? money(p) : t("pFree"))).join("");
+  h += row(t("tax"), money(c.tax));
+  if (c.dP) h += row(t("disP"), money(c.dP), "d");
+  if (c.dN) h += row(t("disN"), money(c.dN), "d");
+  h += row(t("total") + " · " + nightsTxt(c.n), money(c.total), "t");
+  $("#sum").innerHTML = h;
+  $("#cancel").textContent = ci - 2 >= 1 ? t("cancel", {d: df(dayAt(ci - 2), {weekday: "long", day: "numeric", month: "long"})}) : t("cancelNo");
+}
+function renderFoot(){
+  const c = calc();
+  if (c) { $("#totL").textContent = t("totalN", {a: nightsTxt(c.n)}); $("#tot").textContent = money(c.total); }
+  else { const o = TK.filter(ty => fits(ty) && freeRooms(ty).length).map(stayCost); $("#totL").textContent = t("fromL", {a: nightsTxt(nights())}); $("#tot").textContent = o.length ? money(Math.min(...o)) : "—"; }
+  $("#bk").style.display = step ? "" : "none";
+  const go = $("#go");
+  go.textContent = step === 0 ? t("next0") : step === 3 ? t("confirm") : t("next");
+  go.disabled = step >= 1 && !typeOk();
+  $$("#steps button").forEach(b => { const s = +b.dataset.s; b.setAttribute("aria-current", s === step ? "step" : "false"); b.disabled = s >= 2 && !typeOk(); b.classList.toggle("ok", s < step); });
+}
+function goStep(s){
+  step = s;
+  $$(".sec[data-sec]").forEach(x => x.classList.toggle("on", +x.dataset.sec === s));
+  $("#ps").scrollTop = 0;
+  if (s === 3) renderSum();
+  renderFoot();
+}
+$("#steps").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) goStep(+b.dataset.s); });
+$("#bk").addEventListener("click", () => goStep(Math.max(0, step - 1)));
+$("#go").addEventListener("click", () => { if (step < 3) goStep(step + 1); else confirmBooking(); });
+
+function refresh(){
+  renderCal(); renderGuests(); renderTypes(); renderPlan(); renderExtras(); renderSum(); renderFoot(); renderHud();
+  if (gl) paintRooms();
+}
+
+function toggleRoom(i){
+  const r = rooms[i];
+  if (!freeFor(r)) { hint(t("takenBtn"), true); return; }
+  if (!fits(r.type)) { hint(t("small", {n: party()}), true); return; }
+  if (room === i) room = -1;
+  else { room = i; type = r.type; hint(t("chosen", {n: r.no}), true); if (step === 0) goStep(1); burst(i); }
+  refresh();
+}
+
+/* ---------- booking ---------- */
+function confirmBooking(){
+  const nm = $("#nm").value.trim(), ph = $("#ph").value.replace(/\D/g, "");
+  $("#eNm").textContent = nm.length < 2 ? t("errName") : ""; $("#ePh").textContent = ph.length < 6 ? t("errPhone") : "";
+  if (nm.length < 2) { $("#nm").focus(); return; } if (ph.length < 6) { $("#ph").focus(); return; }
+  const c = calc();
+  let r = room >= 0 ? rooms[room] : freeRooms(type).sort((a, b) => b.f - a.f || Math.abs(a.k - 4.5) - Math.abs(b.k - 4.5))[0];
+  const ref = "AZ-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+  $("#ticket").innerHTML = `<div class="ref"><span>${t("ref")}</span><span>${ref}</span></div><b>${t("room")} ${r.no}</b>${t(r.type)}<br>${df(dayAt(ci), DS)}${ARW()}${df(dayAt(co), DS)} · ${nightsTxt(c.n)}<br>${t("guests", {a: adults, k: kids})}<br>${t("total")} : <bdi>${money(c.total)}</bdi> · ${pay === "now" ? t("paidOnline") : t("payAtHotel")}`;
+  for (let o = ci; o < co; o++) r.occ[o] = 1;
+  room = -1;
+  $("#modal").classList.add("on"); $("#mclose").focus();
+  refresh();
+}
+function closeModal(){ $("#modal").classList.remove("on"); goStep(0); $("#go").focus(); }
+$("#mclose").addEventListener("click", closeModal);
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+
+/* ---------- 3D ---------- */
+const view = $("#view"), canvas = $("#c");
+let gl = false, renderer, scene, camera, raycaster, dummy, winMesh, interior = null, inLight, M = {}, tvTex, seaPos, seaBase, poolTex, NT = {};
+let nightK = 0, nightT = 0;
+try { if (window.THREE) { renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: "high-performance"}); gl = true; } } catch(e) { gl = false; }
+const cv = (w, h, fn) => { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); return new THREE.CanvasTexture(c); };
+function merge(parts){
+  const pos = [], nor = [];
+  parts.forEach(g => { const n = g.index ? g.toNonIndexed() : g; pos.push(...n.attributes.position.array); nor.push(...n.attributes.normal.array); });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+  return g;
+}
+const part = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+
+if (!gl) {
+  $("#load").classList.add("done"); canvas.style.display = "none"; $("#nogl").style.display = "grid"; $("#hint").style.display = "none"; $("#nt").style.display = "none";
+} else {
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0xf2b089, 90, 560);
+  camera = new THREE.PerspectiveCamera(50, 1, .05, 1500);
+  raycaster = new THREE.Raycaster(); dummy = new THREE.Object3D();
+  const std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({color: c, roughness: .85, metalness: 0}, o || {}));
+  const basic = (c, o) => new THREE.MeshBasicMaterial(Object.assign({color: c}, o || {}));
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); scene.add(m); return m; };
+  const box = (w, h, d, mat, x, y, z) => add(new THREE.BoxGeometry(w, h, d), mat, x, y, z);
+  const flat = (w, d, mat, x, y, z) => { const m = add(new THREE.PlaneGeometry(w, d), mat, x, y, z); m.rotation.x = -Math.PI / 2; return m; };
+  const textTex = (lines, w, h) => cv(w, h, (g) => { g.textAlign = "center"; g.textBaseline = "middle"; lines.forEach(([txt, font, y, col]) => { g.font = font; g.fillStyle = col || "#ffe28a"; g.shadowColor = "rgba(255,200,90,.8)"; g.shadowBlur = 18; g.fillText(txt, w / 2, y); }); });
+
+  /* lights */
+  NT.hemi = new THREE.HemisphereLight(0xffd7b0, 0x6b5a4a, .75); scene.add(NT.hemi);
+  NT.amb = new THREE.AmbientLight(0x8890c0, .22); scene.add(NT.amb);
+  NT.sun = new THREE.DirectionalLight(0xffb27a, 1.05); NT.sun.position.set(110, 60, -300); scene.add(NT.sun);
+  NT.pool = new THREE.PointLight(0x4fd6e0, 0, 34, 2); NT.pool.position.set(0, 2, -13); scene.add(NT.pool);
+  NT.facade = new THREE.PointLight(0xffc27a, 0, 60, 1.6); NT.facade.position.set(0, 6, -16); scene.add(NT.facade);
+
+  /* sky */
+  const skyTex = stops => cv(4, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); stops.forEach(([o, c]) => gr.addColorStop(o, c)); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  const skyD = add(new THREE.SphereGeometry(600, 32, 20), basic(0xffffff, {map: skyTex([[0, "#1f2c78"], [.28, "#4f4a9c"], [.42, "#d9837a"], [.49, "#ffcf8a"], [.52, "#f6b98a"], [1, "#b88066"]]), side: THREE.BackSide, fog: false, depthWrite: false}));
+  skyD.renderOrder = -10;
+  NT.skyN = add(new THREE.SphereGeometry(590, 32, 20), basic(0xffffff, {map: skyTex([[0, "#01030c"], [.32, "#060b26"], [.46, "#131c58"], [.5, "#24307a"], [.53, "#0b1433"], [1, "#05081a"]]), side: THREE.BackSide, fog: false, depthWrite: false, transparent: true, opacity: 0}));
+  NT.skyN.renderOrder = -9;
+  { const n = 1000, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { let x = Math.random() * 2 - 1, y = Math.random() * .95 + .05, z = Math.random() * 2 - 1; const l = Math.hypot(x, y, z); a[i * 3] = x / l * 570; a[i * 3 + 1] = y / l * 570; a[i * 3 + 2] = z / l * 570; }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(a, 3));
+    NT.stars = new THREE.Points(g, new THREE.PointsMaterial({color: 0xfff6d8, size: 2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false})); NT.stars.renderOrder = -8; scene.add(NT.stars); }
+  const glow = (core, edge) => cv(128, 128, g => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, core); gr.addColorStop(.17, core); gr.addColorStop(.24, edge.replace("0)", ".5)")); gr.addColorStop(1, edge); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
+  NT.sunS = new THREE.Sprite(new THREE.SpriteMaterial({map: glow("rgba(255,240,190,1)", "rgba(255,170,100,0)"), fog: false, depthWrite: false, transparent: true}));
+  NT.sunS.position.set(120, 26, -540); NT.sunS.scale.set(170, 170, 1); scene.add(NT.sunS);
+  NT.moon = new THREE.Sprite(new THREE.SpriteMaterial({map: glow("rgba(245,247,255,1)", "rgba(160,180,255,0)"), fog: false, depthWrite: false, transparent: true, opacity: 0}));
+  NT.moon.position.set(-170, 160, -500); NT.moon.scale.set(90, 90, 1); scene.add(NT.moon);
+
+  /* sea */
+  const sg = new THREE.PlaneGeometry(1600, 520, 110, 40); sg.rotateX(-Math.PI / 2); sg.translate(0, -.6, -315);
+  seaPos = sg.attributes.position; seaBase = Float32Array.from(seaPos.array);
+  add(sg, std(0x1f6f9e, {roughness: .32, metalness: .15, flatShading: true}));
+  NT.foam = flat(1600, 2.2, basic(0xffffff, {transparent: true, opacity: .5}), 0, -.28, -61);
+
+  /* ground */
+  flat(1600, 700, std(0xe6cd9c), 0, 0, 290);
+  flat(150, 80, std(0x4e7d47), 0, .01, 22);
+  flat(90, 24, std(0xe3d3b6, {roughness: .7}), 0, .02, -10);
+  flat(5, 20, std(0xe3d3b6), 0, .02, -31);
+
+  /* hotel */
+  const stone = std(0xf1e7d6), slab = std(0xfaf6ee), dark = std(0x2b2f45, {roughness: .5});
+  box(36, TOP, 14, stone, 0, TOP / 2, 7);
+  box(36.6, .5, 14.6, slab, 0, TOP + .25, 7);
+  box(36.6, 1, .3, slab, 0, TOP + 1, -.15);
+  const slabs = [], rails = [], divs = [];
+  for (let f = 1; f <= 5; f++) { const y = H0 + (f - 1) * FH, n = f === 5 ? 5 : 10, w = 34 / n;
+    slabs.push(part(36.4, .22, 1.6, 0, y, -.8));
+    rails.push(part(36.2, .07, .09, 0, y + 1.14, -1.55));
+    for (let k = 0; k <= n; k++) divs.push(part(.14, FH - .22, 1.6, -17 + w * k, y + FH / 2, -.8)); }
+  add(merge(slabs), slab); add(merge(rails), std(0xb9c2d6, {metalness: .6, roughness: .3})); add(merge(divs), stone);
+  for (let f = 1; f <= 5; f++) box(36.2, 1.02, .04, std(0x9fd8e0, {transparent: true, opacity: .28, roughness: .1}), 0, H0 + (f - 1) * FH + .62, -1.55);
+  add(merge(rooms.flatMap(r => { const cy = r.y + .11 + 1.3, fw = r.w - .6; return [part(fw, .14, .08, r.x, cy + 1.32, -.08), part(fw, .14, .08, r.x, cy - 1.32, -.08), part(.14, 2.78, .08, r.x - fw / 2 + .07, cy, -.08), part(.14, 2.78, .08, r.x + fw / 2 - .07, cy, -.08)]; })), dark);
+  const wg = new THREE.PlaneGeometry(1, 1); wg.rotateY(Math.PI);
+  winMesh = new THREE.InstancedMesh(wg, basic(0xffffff), rooms.length);
+  rooms.forEach(r => winMesh.setColorAt(r.i, new THREE.Color(0xffcf7a)));
+  scene.add(winMesh);
+  rooms.forEach(r => setWin(r.i, true));
+  /* lobby */
+  NT.lobby = std(0x8fc7d4, {roughness: .15, metalness: .3, emissive: 0x000000});
+  box(33, 3.3, .05, NT.lobby, 0, 1.9, -.05);
+  box(9, .3, 4.4, slab, 0, 3.3, -3.8);
+  [-4, 4].forEach(x => box(.25, 3.2, .25, slab, x, 1.6, -5.6));
+  NT.signMat = basic(0xffffff, {map: textTex([["HÔTEL AZURA", "900 70px 'Red Hat Display', sans-serif", 64]], 1024, 128), transparent: true, depthWrite: false});
+  { const m = add(new THREE.PlaneGeometry(7.5, .95), NT.signMat, 0, 4.0, -5.9); m.rotation.y = Math.PI; }
+  NT.roofMat = basic(0xffffff, {map: textTex([["AZURA", "900 190px 'Red Hat Display', sans-serif", 120], ["★ ★ ★ ★", "700 60px sans-serif", 236]], 1024, 280), transparent: true, depthWrite: false});
+  { const m = add(new THREE.PlaneGeometry(15, 4.1), NT.roofMat, 0, TOP + 3.1, -.2); m.rotation.y = Math.PI; }
+  /* pavilions */
+  NT.pav = std(0x9fd3e0, {roughness: .15, metalness: .3, emissive: 0x000000});
+  [[-34, "SPA"], [34, "RESTAURANT"]].forEach(([x, name]) => {
+    box(16, 5.5, 14, stone, x, 2.75, 5); box(16.6, .4, 14.6, slab, x, 5.7, 5);
+    box(14, 3.6, .05, NT.pav, x, 2.2, -2.03);
+    const m = add(new THREE.PlaneGeometry(9, 1.1), basic(0xffffff, {map: textTex([[name, "900 72px 'Red Hat Display', sans-serif", 64]], 1024, 128), transparent: true, depthWrite: false}), x, 6.6, -1.8); m.rotation.y = Math.PI; NT[name] = m.material;
+  });
+  /* pool */
+  box(21, .35, 10, std(0xf5f0e6), 0, .175, -13);
+  poolTex = cv(256, 256, g => { g.fillStyle = "#3fc4d8"; g.fillRect(0, 0, 256, 256); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 3; for (let i = 0; i < 26; i++) { g.beginPath(); const y = Math.random() * 256; g.moveTo(0, y); for (let x = 0; x <= 256; x += 16) g.lineTo(x, y + Math.sin(x / 18 + i) * 10); g.stroke(); } });
+  poolTex.wrapS = poolTex.wrapT = THREE.RepeatWrapping; poolTex.repeat.set(3, 1.5);
+  NT.water = basic(0xffffff, {map: poolTex});
+  flat(20, 9, NT.water, 0, .36, -13);
+  /* loungers + umbrellas */
+  const lg = merge([part(.7, .1, 1.9, 0, .36, 0), new THREE.BoxGeometry(.7, .08, .85).rotateX(.85).translate(0, .62, .8), part(.06, .32, .06, -.3, .16, -.8), part(.06, .32, .06, .3, .16, -.8), part(.06, .32, .06, -.3, .16, .6), part(.06, .32, .06, .3, .16, .6)]);
+  const LP = [], UP = [];
+  [-9, -6.5, -4, 4, 6.5, 9].forEach(x => LP.push([x, -20])); [-7.75, 7.75].forEach(x => UP.push([x, -20.8]));
+  for (let x = -44; x <= 44; x += 8) { if (Math.abs(x) < 4) continue; LP.push([x - .9, -45], [x + .9, -45]); UP.push([x, -46.6]); }
+  const lounge = new THREE.InstancedMesh(lg, std(0xf6f1e6), LP.length);
+  LP.forEach(([x, z], i) => { dummy.position.set(x, 0, z); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); lounge.setMatrixAt(i, dummy.matrix); }); scene.add(lounge);
+  const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(.05, .05, 2.6, 6).translate(0, 1.3, 0), std(0xdedede), UP.length);
+  const tops = new THREE.InstancedMesh(new THREE.ConeGeometry(1.5, .6, 8).translate(0, 2.65, 0), std(0xffffff, {flatShading: true}), UP.length);
+  const UC = [0xf7e463, 0xe8452c, 0x4fc1c6, 0xffffff], c3 = new THREE.Color();
+  UP.forEach(([x, z], i) => { dummy.position.set(x, 0, z); dummy.updateMatrix(); poles.setMatrixAt(i, dummy.matrix); tops.setMatrixAt(i, dummy.matrix); tops.setColorAt(i, c3.set(UC[i % 4])); });
+  scene.add(poles, tops);
+  /* palms */
+  { const tr = [], lv = []; let px = 0, py = 0;
+    for (let s = 0; s < 7; s++) { const nx = .045 * (s + 1) * (s + 1); tr.push(new THREE.CylinderGeometry(.2 - s * .012, .24 - s * .012, 1.25, 7).rotateZ(-(nx - px) * .6).translate((px + nx) / 2, py + .62, 0)); px = nx; py += 1.2; }
+    for (let k = 0; k < 9; k++) { const g = new THREE.PlaneGeometry(1, 4.2, 1, 8), p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) { const u = (p.getY(i) + 2.1) / 4.2, x = p.getX(i) * (Math.sin(Math.PI * Math.min(1, u * 1.15)) * 1.1 + .08); p.setXYZ(i, x, .7 * u - 2 * u * u + (k % 2) * .2, u * 4.2); }
+      g.computeVertexNormals(); g.rotateY(k / 9 * Math.PI * 2 + (k % 3) * .2); g.translate(px, py, 0); lv.push(g); }
+    const tg = merge(tr), lgm = merge(lv);
+    const PA = [[-24, -6], [24, -6], [-14, -21.5], [14, -21.5], [-30, -23], [30, -23], [-44, -19], [44, -18], [-54, -5], [53, -4], [-22, -31], [23, -32], [-38, -35], [40, -37], [-62, -30], [64, -28], [-8, -32], [9, -34], [-50, 12], [50, 14], [-22, 24], [22, 26]];
+    const trunks = new THREE.InstancedMesh(tg, std(0x8a6a4a), PA.length), leaves = new THREE.InstancedMesh(lgm, std(0x2f7d4a, {side: THREE.DoubleSide, flatShading: true}), PA.length);
+    const R = rng(9);
+    PA.forEach(([x, z], i) => { dummy.position.set(x, 0, z); dummy.rotation.set(0, R() * 6.28, 0); dummy.scale.setScalar(.85 + R() * .45); dummy.updateMatrix(); trunks.setMatrixAt(i, dummy.matrix); leaves.setMatrixAt(i, dummy.matrix); leaves.setColorAt(i, c3.setHSL(.36 + R() * .05, .45, .28 + R() * .08)); });
+    scene.add(trunks, leaves); }
+  /* path lamps */
+  { const LPs = []; for (let x = -42; x <= 42; x += 7) LPs.push([x, -22.6]); for (let z = -24; z >= -40; z -= 4) LPs.push([-3, z], [3, z]);
+    const posts = new THREE.InstancedMesh(new THREE.CylinderGeometry(.05, .05, 1, 6).translate(0, .5, 0), dark, LPs.length);
+    NT.lamp = basic(0x8a8fa0); const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(.16, 10, 8).translate(0, 1.08, 0), NT.lamp, LPs.length);
+    LPs.forEach(([x, z], i) => { dummy.position.set(x, 0, z); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); posts.setMatrixAt(i, dummy.matrix); bulbs.setMatrixAt(i, dummy.matrix); });
+    scene.add(posts, bulbs); }
+
+  scene.traverse(o => { if (o.isInstancedMesh) o.frustumCulled = false; });
+  /* interior materials */
+  const wood = cv(256, 256, g => { for (let i = 0; i < 8; i++) { g.fillStyle = `hsl(28,${35 + (i * 7) % 15}%,${38 + (i * 13) % 12}%)`; g.fillRect(0, i * 32, 256, 31); g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect((i * 97) % 256, i * 32, 2, 31); } });
+  wood.wrapS = wood.wrapT = THREE.RepeatWrapping; wood.repeat.set(2, 2);
+  const art = cv(256, 160, g => { const gr = g.createLinearGradient(0, 0, 0, 160); gr.addColorStop(0, "#f6a35f"); gr.addColorStop(.55, "#ffe0a0"); gr.addColorStop(.56, "#2a7fb0"); gr.addColorStop(1, "#13405f"); g.fillStyle = gr; g.fillRect(0, 0, 256, 160); g.fillStyle = "#fff4c8"; g.beginPath(); g.arc(170, 78, 20, 0, 7); g.fill(); g.strokeStyle = "#e9dcc4"; g.lineWidth = 12; g.strokeRect(0, 0, 256, 160); });
+  tvTex = cv(512, 288, () => {});
+  Object.assign(M, {floor: std(0xffffff, {map: wood, roughness: .6}), ceil: std(0xfbf8f2), wall: std(0xefe4d4), accent: std(0x2f6f73), head: std(0x3a3550), bedBase: std(0x6d5640), white: std(0xfaf8f3), duvet: std(0xe8452c),
+    wood: std(0x8a6a4a), wood2: std(0xc9a77c), dark: std(0x202230, {roughness: .4}), shade: basic(0xffe0a8), tv: basic(0xffffff, {map: tvTex}), art: basic(0xffffff, {map: art}), curtain: std(0xe9dcc4), sofa: std(0x3b4fd8), plant: std(0x2f7d4a, {flatShading: true}), pot: std(0xd9c7a8), rug: std(0xc9b48f), door: std(0xc9a77c), glowL: basic(0xfff1d0)});
+}
+function setWin(i, on){
+  const r = rooms[i];
+  dummy.position.set(r.x, r.y + .11 + 1.3, -.03); dummy.rotation.set(0, 0, 0);
+  dummy.scale.set(on ? r.w - .8 : 0, on ? 2.55 : 0, 1); dummy.updateMatrix();
+  winMesh.setMatrixAt(i, dummy.matrix); winMesh.instanceMatrix.needsUpdate = true;
+}
+const COL = {free: 0xffcf7a, other: 0x6c6f92, sold: 0x171b38, me: 0xf7e463, hov: 0xff8a5c, vw: 0x4fc1c6};
+let pulseT = -1, pulseI = -1;
+function paintRooms(now){
+  const c = new THREE.Color();
+  rooms.forEach(r => { const s = rstate(r); let v = r.i === room ? COL.me : r.i === hover && s !== "sold" ? COL.hov : r.i === viewing ? COL.vw : COL[s];
+    c.set(v); if (r.i === room && now) c.multiplyScalar(.8 + .2 * Math.sin(now / 220)); winMesh.setColorAt(r.i, c); });
+  winMesh.instanceColor.needsUpdate = true;
+}
+function burst(i){ pulseI = i; pulseT = performance.now(); }
+function drawTV(r){
+  const g = tvTex.image.getContext("2d"), W = 512, H = 288;
+  const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, "#0b1433"); gr.addColorStop(1, "#2a3a8f"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#f7e463"; g.textAlign = "center"; g.direction = L === "ar" ? "rtl" : "ltr";
+  g.font = "900 54px 'Red Hat Display','IBM Plex Sans Arabic',sans-serif"; g.fillText(t("welcome"), W / 2, 120);
+  g.fillStyle = "#f3f5ff"; g.font = "700 30px 'Red Hat Text','IBM Plex Sans Arabic',sans-serif"; g.fillText(`Hôtel Azura · ${t("room")} ${r.no}`, W / 2, 180);
+  g.fillStyle = "#4fc1c6"; g.fillRect(W / 2 - 60, 210, 120, 5);
+  tvTex.needsUpdate = true;
+}
+function buildInterior(r){
+  clearInterior();
+  const g = new THREE.Group(), w = r.w, D = 5.2, H = 2.9, ow = w - .8, oh = 2.6, ste = r.type === "ste", bx = ste ? -w / 4 : 0;
+  const P = (pw, ph, mat, x, y, z, rx, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), mat); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, 0); g.add(m); return m; };
+  const B = (bw, bh, bd, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), mat); m.position.set(x, y, z); g.add(m); return m; };
+  P(w, D, M.floor, 0, .005, D / 2, -Math.PI / 2); P(w, D, M.ceil, 0, H, D / 2, Math.PI / 2);
+  P(w, H, M.accent, 0, H / 2, D, 0, Math.PI);
+  P(D, H, M.wall, -w / 2, H / 2, D / 2, 0, Math.PI / 2); P(D, H, M.wall, w / 2, H / 2, D / 2, 0, -Math.PI / 2);
+  const sd = (w - ow) / 2;
+  P(sd, H, M.wall, -w / 2 + sd / 2, H / 2, .01); P(sd, H, M.wall, w / 2 - sd / 2, H / 2, .01); P(ow, H - oh, M.wall, 0, oh + (H - oh) / 2, .01);
+  [-1, 1].forEach(s => B(.45, 2.75, .08, M.curtain, s * (ow / 2 - .05), 1.4, .14));
+  const bz = D - 1.15;
+  B(1.95, .42, 2.15, M.bedBase, bx, .21, bz); B(1.88, .2, 2.05, M.white, bx, .52, bz); B(1.93, .1, 1.3, M.duvet, bx, .66, bz - .38);
+  B(.7, .16, .4, M.white, bx - .48, .7, D - .42); B(.7, .16, .4, M.white, bx + .48, .7, D - .42); B(2.4, 1.25, .1, M.head, bx, .62, D - .06);
+  [-1.32, 1.32].forEach(dx => { B(.46, .5, .42, M.wood, bx + dx, .25, D - .3); B(.08, .3, .08, M.dark, bx + dx, .65, D - .3); B(.32, .26, .32, M.shade, bx + dx, .92, D - .3); });
+  P(1.5, .85, M.art, bx, 1.9, D - .01, 0, Math.PI);
+  P(.9, 2.1, M.door, -w / 2 + .01, 1.05, 3.7, 0, Math.PI / 2);
+  B(.62, 2.3, 1.5, M.wood2, -w / 2 + .31, 1.15, 2.1);
+  B(1.3, .05, .55, M.wood, w / 2 - .3, .76, 1.95); B(.05, .74, .5, M.wood, w / 2 - .3, .37, 1.35); B(.05, .74, .5, M.wood, w / 2 - .3, .37, 2.55);
+  B(.04, .66, 1.15, M.dark, w / 2 - .03, 1.55, 1.95); P(1.08, .6, M.tv, w / 2 - .055, 1.55, 1.95, 0, -Math.PI / 2);
+  B(.48, .06, .48, M.dark, w / 2 - .9, .47, 1.95); B(.48, .5, .06, M.dark, w / 2 - .9, .72, 1.73);
+  P(2.6, 1.8, M.rug, bx, .012, 2.5, -Math.PI / 2);
+  B(.7, .04, .7, M.glowL, 0, H - .03, 2.6);
+  if (ste) {
+    B(2.2, .45, .9, M.sofa, 1.6, .23, 4.4); B(2.2, .55, .2, M.sofa, 1.6, .7, 4.8); B(.2, .6, .9, M.sofa, .5, .5, 4.4); B(.2, .6, .9, M.sofa, 2.7, .5, 4.4);
+    B(1, .4, .6, M.wood, 1.6, .2, 3.2); B(.4, .45, .4, M.pot, 3, .23, 4.8);
+    const pl = new THREE.Mesh(new THREE.IcosahedronGeometry(.45, 0), M.plant); pl.position.set(3, .95, 4.8); g.add(pl);
+    P(.9, 2.1, M.door, w / 2 - .01, 1.05, 3.9, 0, -Math.PI / 2);
+  }
+  inLight = new THREE.PointLight(0xffd6a0, .9, 9, 1.6); inLight.position.set(0, 2.4, 2.8); g.add(inLight);
+  g.position.set(r.x, r.y + .11, 0);
+  drawTV(r);
+  scene.add(g); interior = g;
+}
+function clearInterior(){
+  if (!interior) return;
+  scene.remove(interior); interior.traverse(o => { if (o.geometry) o.geometry.dispose(); }); interior = null;
+}
+
+/* ---------- day / night ---------- */
+const lerpC = (a, b, k) => new THREE.Color(a).lerp(new THREE.Color(b), k);
+function applyNight(k){
+  if (!gl) return;
+  NT.skyN.material.opacity = k; NT.stars.material.opacity = k; NT.sunS.material.opacity = 1 - k; NT.moon.material.opacity = k;
+  NT.hemi.color.copy(lerpC(0xffd7b0, 0x3a4890, k)); NT.hemi.groundColor.copy(lerpC(0x6b5a4a, 0x0a0c1a, k)); NT.hemi.intensity = .75 - .3 * k;
+  NT.sun.color.copy(lerpC(0xffb27a, 0x9fb4ff, k)); NT.sun.intensity = 1.05 - .8 * k;
+  NT.sun.position.set(110 - 280 * k, 60 + 100 * k, -300);
+  scene.fog.color.copy(lerpC(0xf2b089, 0x0b1433, k)); renderer.setClearColor(scene.fog.color);
+  NT.pool.intensity = 1.6 * k; NT.facade.intensity = .9 * k;
+  NT.lobby.emissive.copy(lerpC(0x000000, 0xffb35a, k * .8)); NT.pav.emissive.copy(lerpC(0x000000, 0xffb35a, k * .7));
+  NT.lamp.color.copy(lerpC(0x8a8fa0, 0xffe0a0, k));
+  NT.water.color.copy(lerpC(0xffffff, 0x9ff6ff, k));
+  NT.foam.material.opacity = .5 - .3 * k;
+  const sc = .78 + .5 * k; [NT.signMat, NT.roofMat, NT.SPA, NT.RESTAURANT].forEach(m => m.color.setScalar(sc));
+  $("#ntI").innerHTML = nightT ? '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor"/>' : '<circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+}
+$("#nt").addEventListener("click", () => { nightT = nightT ? 0 : 1; applyNight(nightK); });
+
+/* ---------- camera ---------- */
+const orbit = {theta: 0, phi: 1.27, radius: 60, goalY: 11, target: null};
+const look = {yaw: 0, yawT: 0, pitch: 0};
+let mode = "hall", anim = null, curLook = null, idle = 0;
+if (gl) { orbit.target = new THREE.Vector3(0, 11, -2); curLook = orbit.target.clone(); }
+const orbitPos = () => new THREE.Vector3(orbit.target.x + orbit.radius * Math.sin(orbit.phi) * Math.sin(orbit.theta), orbit.target.y + orbit.radius * Math.cos(orbit.phi), orbit.target.z - orbit.radius * Math.sin(orbit.phi) * Math.cos(orbit.theta));
+const eyeOf = i => { const r = rooms[i]; return new THREE.Vector3(r.x, r.y + .11 + 1.5, 1.15); };
+function flyTo(pos, target, dur, arc, done){ if (RM) dur = 1; anim = {fp: camera.position.clone(), fl: curLook.clone(), tp: pos, tl: target, t: 0, dur, arc, done}; }
+function enterRoom(i){
+  if (!gl) return;
+  const first = mode !== "room";
+  if (viewing >= 0 && viewing !== i) setWin(viewing, true);
+  viewing = i; mode = "room"; hover = -1; $("#tip").classList.remove("on");
+  buildInterior(rooms[i]); setWin(i, false);
+  look.yaw = look.yawT = 0; look.pitch = 0;
+  const eye = eyeOf(i);
+  flyTo(eye, eye.clone().add(new THREE.Vector3(0, -.6, -10)), first ? 2100 : 900, first ? 1.2 : .15);
+  $("#hud").classList.add("on"); hint(t("roomHint")); refresh();
+}
+function leaveRoom(){
+  if (!gl || mode === "hall") return;
+  const i = viewing; viewing = -1; mode = "hall";
+  flyTo(orbitPos(), orbit.target.clone(), 1800, 2.5, () => { clearInterior(); setWin(i, true); });
+  $("#hud").classList.remove("on"); hint(t("hall")); refresh();
+}
+function stepRoom(d){ if (viewing < 0) return; enterRoom((viewing + d + rooms.length) % rooms.length); }
+function renderHud(){
+  if (viewing < 0) return;
+  const r = rooms[viewing], s = freeFor(r), f = fits(r.type);
+  $("#where").innerHTML = `${t("where", {n: r.no, t: t(r.type)})}<small>${s ? t("wPrice", {p: Math.round(stayCost(r.type) / nights())}) : t("wTaken")}</small>`;
+  const pk = $("#pick"); pk.disabled = !s || !f;
+  pk.textContent = !s ? t("takenBtn") : !f ? t("tooSmallBtn") : room === viewing ? t("unpick") : t("pick");
+  pk.className = "b " + (room === viewing ? "r" : "y");
+  const inRoom = Math.cos(look.yawT) < 0;
+  $("#turn").textContent = inRoom ? t("turnOut") : t("turnIn");
+}
+$("#back").addEventListener("click", leaveRoom);
+$("#pick").addEventListener("click", () => { if (viewing >= 0) toggleRoom(viewing); });
+$("#turn").addEventListener("click", () => { look.yawT = Math.cos(look.yawT) < 0 ? 0 : Math.PI; renderHud(); });
+$("#pv").addEventListener("click", () => stepRoom(L === "ar" ? 1 : -1));
+$("#nx").addEventListener("click", () => stepRoom(L === "ar" ? -1 : 1));
+addEventListener("keydown", e => {
+  if ($("#modal").classList.contains("on")) { if (e.key === "Escape") closeModal(); return; }
+  if (e.key === "Escape") leaveRoom();
+});
+
+/* ---------- pointer ---------- */
+const ptrs = new Map(); let down = null, pinch = 0;
+function ndc(e){ const r = canvas.getBoundingClientRect(); return new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); }
+function pick(e){ raycaster.setFromCamera(ndc(e), camera); const h = raycaster.intersectObject(winMesh); return h.length ? h[0].instanceId : -1; }
+if (gl) {
+  canvas.addEventListener("pointerdown", e => { ptrs.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); down = {moved: 0}; idle = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+  canvas.addEventListener("pointermove", e => {
+    const prev = ptrs.get(e.pointerId);
+    if (prev) {
+      const dx = e.clientX - prev[0], dy = e.clientY - prev[1]; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+      if (down) down.moved += Math.abs(dx) + Math.abs(dy);
+      idle = 0;
+      if (ptrs.size === 2 && mode === "hall") { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) orbit.radius = Math.max(22, Math.min(95, orbit.radius * pinch / d)); pinch = d; return; }
+      if (anim) return;
+      if (mode === "hall") { orbit.theta = Math.max(-1.25, Math.min(1.25, orbit.theta - dx * .005)); orbit.phi = Math.max(.6, Math.min(1.5, orbit.phi - dy * .004)); }
+      else { look.yawT -= dx * .005; look.yaw = look.yawT; look.pitch = Math.max(-.7, Math.min(.6, look.pitch + dy * .004)); renderHud(); }
+    } else if (mode === "hall" && !anim && e.pointerType === "mouse") {
+      const i = pick(e);
+      if (i !== hover) { hover = i; paintRooms(); }
+      canvas.classList.toggle("pt", i >= 0);
+      const tip = $("#tip");
+      if (i >= 0) { const r = rooms[i], vr = view.getBoundingClientRect(); tip.textContent = `${t("room")} ${r.no} · ${t(r.type)} · ${freeFor(r) ? money(Math.round(stayCost(r.type) / nights())) : t("lSold")}`; tip.style.left = (e.clientX - vr.left) + "px"; tip.style.top = (e.clientY - vr.top) + "px"; tip.classList.add("on"); }
+      else tip.classList.remove("on");
+    }
+  });
+  const up = e => {
+    ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0;
+    if (down && down.moved < 8 && ptrs.size === 0 && mode === "hall" && !anim) { const i = pick(e); if (i >= 0) enterRoom(i); }
+    if (ptrs.size === 0) down = null;
+  };
+  canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", e => { ptrs.delete(e.pointerId); down = null; });
+  canvas.addEventListener("pointerleave", () => { if (hover >= 0) { hover = -1; paintRooms(); } $("#tip").classList.remove("on"); });
+  canvas.addEventListener("wheel", e => { if (mode !== "hall") return; e.preventDefault(); orbit.radius = Math.max(22, Math.min(95, orbit.radius * (1 + e.deltaY * .001))); idle = 0; }, {passive: false});
+}
+
+/* ---------- language ---------- */
+function applyLang(l){
+  L = S[l] ? l : "fr";
+  document.documentElement.lang = L; document.documentElement.dir = L === "ar" ? "rtl" : "ltr";
+  $$("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
+  $$(".langs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === L));
+  $$(".wal").forEach(a => a.href = "https://wa.me/21626988097?text=" + encodeURIComponent(t("wa")));
+  $("#home").href = "index.html#" + L;
+  $("#pv").setAttribute("aria-label", t("prev")); $("#nx").setAttribute("aria-label", t("nextR"));
+  $("#cpv").setAttribute("aria-label", t("prevM")); $("#cnx").setAttribute("aria-label", t("nextM"));
+  $("#nt").setAttribute("aria-label", t("night")); canvas.setAttribute("aria-label", t("canvas"));
+  $("#req").placeholder = t("reqPh"); $("#promo").placeholder = t("promoPh");
+  $("#promoM").textContent = ""; $("#eNm").textContent = ""; $("#ePh").textContent = "";
+  $("#hint").textContent = baseHint();
+  renderArr(); refresh();
+  if (gl && viewing >= 0) drawTV(rooms[viewing]);
+  store.set("mm-lang", L);
+}
+$$(".langs button").forEach(b => b.addEventListener("click", () => { applyLang(b.dataset.l); history.replaceState(null, "", "#" + b.dataset.l); }));
+
+/* ---------- loop ---------- */
+let last = performance.now(), fr = 0;
+const easeIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+function resize(){
+  if (!gl) return;
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h);
+  camera.fov = camera.aspect < 1 ? 66 : 50; camera.updateProjectionMatrix();
+}
+function frame(now){
+  const dt = Math.min(64, now - last); last = now; idle += dt;
+  if (Math.abs(nightK - nightT) > .001) { nightK += (nightT - nightK) * Math.min(1, dt / 350); if (Math.abs(nightK - nightT) < .002) nightK = nightT; applyNight(nightK); }
+  if (anim) {
+    anim.t += dt / anim.dur; const e = easeIO(Math.min(1, anim.t));
+    camera.position.lerpVectors(anim.fp, anim.tp, e); camera.position.y += Math.sin(Math.PI * e) * anim.arc;
+    curLook.lerpVectors(anim.fl, anim.tl, e); camera.lookAt(curLook);
+    if (anim.t >= 1) { const d = anim.done; anim = null; if (d) d(); }
+  } else if (mode === "hall") {
+    orbit.target.y += (orbit.goalY - orbit.target.y) * .05;
+    if (idle > 6000 && !RM) orbit.theta += (Math.sin((now - 6000) * .00011) * .6 - orbit.theta) * .01;
+    camera.position.lerp(orbitPos(), .12); curLook.lerp(orbit.target, .12); camera.lookAt(curLook);
+  } else {
+    look.yaw += (look.yawT - look.yaw) * .1;
+    const y = look.yaw, p = look.pitch - .06;
+    const tgt = camera.position.clone().add(new THREE.Vector3(Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)).multiplyScalar(10));
+    curLook.lerp(tgt, .25); camera.lookAt(curLook);
+  }
+  if (++fr % 2 === 0) {
+    const s = now / 1000, a = seaPos.array;
+    for (let i = 0; i < seaPos.count; i++) { const x = seaBase[i * 3], z = seaBase[i * 3 + 2], k = Math.max(.25, Math.min(1, (-z - 55) / 40));
+      a[i * 3 + 1] = seaBase[i * 3 + 1] + k * (Math.sin(x * .045 + s * 1.1) * .32 + Math.sin(z * .09 - s * 1.6) * .28 + Math.sin((x + z) * .13 + s * 2) * .12); }
+    seaPos.needsUpdate = true;
+    NT.foam.material.opacity = (.35 + .2 * Math.sin(s * 1.6)) * (1 - .6 * nightK);
+  }
+  poolTex.offset.x = now * .00003; poolTex.offset.y = Math.sin(now * .0004) * .05;
+  if (room >= 0 || pulseT >= 0) paintRooms(now);
+  if (pulseT >= 0 && now - pulseT > 900) pulseT = -1;
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- start ---------- */
+const hh = location.hash.slice(1);
+const navL = (navigator.languages || [navigator.language || ""]).map(x => String(x).slice(0, 2).toLowerCase()).find(x => S[x]);
+const hr = new Date().getHours(); nightT = nightK = (hr >= 19 || hr < 6) ? 1 : 0;
+applyLang(S[hh] ? hh : (S[store.get("mm-lang")] ? store.get("mm-lang") : (navL || "en")));
+goStep(0);
+if (gl) {
+  applyNight(nightK);
+  const ro = new ResizeObserver(resize); ro.observe(view); resize();
+  camera.position.set(30, 14, -170); curLook.set(0, 8, 0); camera.lookAt(curLook);
+  flyTo(orbitPos(), orbit.target.clone(), 3600, 6);
+  requestAnimationFrame(now => { last = now; frame(now); setTimeout(() => $("#load").classList.add("done"), 250); });
+}
+}
+</script>
+</body>
+</html>
