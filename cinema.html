@@ -135,7 +135,7 @@ button{font:inherit;color:inherit}
         <button type="button" data-l="en" aria-pressed="false">EN</button>
       </div>
     </div>
-    <div class="hint" id="hint" role="status">Touchez un siège pour vous y asseoir. Glissez pour tourner autour de la salle.</div>
+    <div class="hint" id="hint" role="status">Touchez un siège pour vous y asseoir. Glissez pour tourner à 360° autour de la salle.</div>
     <div class="tip" id="tip"></div>
     <div class="hud" id="hud">
       <div class="where" id="where"></div>
@@ -199,7 +199,7 @@ button{font:inherit;color:inherit}
 {
 const S = {
 fr:{custom:"✨ Chaque site de réservation est personnalisé pour chaque client : à partir des photos de votre établissement, nous le transformons en lieu 3D animé, comme celui-ci.",sample:"Exemple de démonstration : salle, film et prix fictifs.",loading:"Chargement de la salle 3D…",nogl:"Votre appareil ne peut pas afficher la 3D. Utilisez le plan de la salle.",
- hall:"Touchez un siège pour vous y asseoir. Glissez pour tourner autour de la salle.",seatHint:"Glissez pour regarder autour de vous.",
+ hall:"Touchez un siège pour vous y asseoir. Glissez pour tourner à 360° autour de la salle.",seatHint:"Glissez pour regarder autour de vous à 360°.",
  filmInfo:"Aventure · 2 h 05 · Aujourd'hui",show:"Séance",free:"Libre · 12 DT",vip:"VIP · 18 DT",taken:"Occupé",mine:"Votre choix",plan:"Plan de la salle",screen:"ÉCRAN",
  yours:"Vos places",none:"Aucune place choisie",total:"Total",book:"Réserver",back:"Retour à la salle",pick:"Choisir ce siège",unpick:"Retirer ce siège",takenBtn:"Déjà pris",
  where:"Vue depuis le rang {r}, siège {n}",wtaken:"Ce siège est déjà pris, mais vous pouvez voir la vue.",max:"8 places maximum.",
@@ -209,7 +209,7 @@ fr:{custom:"✨ Chaque site de réservation est personnalisé pour chaque client
  tShow:"Séance de {s}",canvas:"Salle de cinéma en 3D",
  wa:"Bonjour Majdimumbildung, j'ai vu la démo cinéma 3D. Je voudrais la même chose pour mon cinéma."},
 ar:{custom:"✨ كل موقع حجز يُصمَّم خصيصًا لكل عميل: نحوّل صور مكانك إلى مكان ثلاثي الأبعاد متحرّك، مثل هذا.",sample:"مثال توضيحي: القاعة والفيلم والأسعار غير حقيقية.",loading:"جارٍ تحميل القاعة ثلاثية الأبعاد…",nogl:"جهازك لا يستطيع عرض الأبعاد الثلاثية. استعمل مخطط القاعة.",
- hall:"المس مقعدًا لتجلس فيه. اسحب للدوران حول القاعة.",seatHint:"اسحب للنظر حولك.",
+ hall:"المس مقعدًا لتجلس فيه. اسحب للدوران 360° حول القاعة.",seatHint:"اسحب للنظر حولك بزاوية 360°.",
  filmInfo:"مغامرة · ساعتان و5 دقائق · اليوم",show:"العرض",free:"متاح · 12 د.ت",vip:"VIP · 18 د.ت",taken:"محجوز",mine:"اختيارك",plan:"مخطط القاعة",screen:"الشاشة",
  yours:"مقاعدك",none:"لم تختر أي مقعد",total:"المجموع",book:"احجز",back:"العودة إلى القاعة",pick:"اختر هذا المقعد",unpick:"ألغِ هذا المقعد",takenBtn:"محجوز",
  where:"المنظر من الصف {r}، المقعد {n}",wtaken:"هذا المقعد محجوز، لكن يمكنك رؤية المنظر منه.",max:"8 مقاعد كحدّ أقصى.",
@@ -219,7 +219,7 @@ ar:{custom:"✨ كل موقع حجز يُصمَّم خصيصًا لكل عميل
  tShow:"عرض الساعة {s}",canvas:"قاعة سينما ثلاثية الأبعاد",
  wa:"مرحبًا Majdimumbildung، شاهدت عرض السينما ثلاثي الأبعاد. أريد الشيء نفسه لسينماي."},
 en:{custom:"✨ Every client's booking site is custom-made: from photos of your place, we turn it into an animated 3D space, like this one.",sample:"Demo example: hall, film and prices are fictional.",loading:"Loading the 3D hall…",nogl:"Your device can't show 3D. Use the seat plan.",
- hall:"Tap a seat to sit in it. Drag to move around the hall.",seatHint:"Drag to look around you.",
+ hall:"Tap a seat to sit in it. Drag to turn 360° around the hall.",seatHint:"Drag to look all around you (360°).",
  filmInfo:"Adventure · 2 h 05 · Today",show:"Showtime",free:"Free · 12 DT",vip:"VIP · 18 DT",taken:"Taken",mine:"Your choice",plan:"Seat plan",screen:"SCREEN",
  yours:"Your seats",none:"No seat chosen yet",total:"Total",book:"Book",back:"Back to the hall",pick:"Choose this seat",unpick:"Remove this seat",takenBtn:"Already taken",
  where:"View from row {r}, seat {n}",wtaken:"This seat is taken, but you can see the view.",max:"8 seats maximum.",
@@ -421,11 +421,15 @@ function paintSeats(){
 const orbit = {theta: 0, phi: 1.02, radius: 16, target: null};
 const look = {yaw: 0, pitch: 0, baseYaw: 0, basePitch: 0};
 let mode = "hall", anim = null, curLook = null, idle = 0;
+const SPIN = Math.PI * 2 / 90000; // idle: one full 360° turn every 90 seconds
 if (gl) { orbit.target = new THREE.Vector3(0, 1.7, 7.4); curLook = new THREE.Vector3(0, 1.5, 8); }
-const orbitPos = () => new THREE.Vector3(
-  orbit.target.x + orbit.radius * Math.sin(orbit.phi) * Math.sin(orbit.theta),
-  orbit.target.y + orbit.radius * Math.cos(orbit.phi),
-  orbit.target.z + orbit.radius * Math.sin(orbit.phi) * Math.cos(orbit.theta));
+const orbitPos = () => {
+  const d = orbit.radius * Math.sin(orbit.phi), up = orbit.radius * Math.cos(orbit.phi);
+  let dx = d * Math.sin(orbit.theta), dz = d * Math.cos(orbit.theta), k = 1;
+  // 360°: on the screen side, stay in front of the stage and come down inside the hall
+  const zMin = .6; if (orbit.target.z + dz < zMin) { k = (orbit.target.z - zMin) / -dz; dx *= k; dz *= k; }
+  return new THREE.Vector3(orbit.target.x + dx, Math.min(8.3, orbit.target.y + up * (.55 + .45 * k)), orbit.target.z + dz);
+};
 const eyeOf = i => { const s = seats[i]; return new THREE.Vector3(s.x, s.y + 1.14, s.z + .06); };
 const screenC = () => new THREE.Vector3(SCREEN.x, SCREEN.y - .3, SCREEN.z);
 function flyTo(pos, target, dur, arc, done){
@@ -478,8 +482,8 @@ if (gl) {
       idle = 0;
       if (ptrs.size === 2 && mode === "hall") { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) orbit.radius = Math.max(7, Math.min(26, orbit.radius * pinch / d)); pinch = d; return; }
       if (anim) return;
-      if (mode === "hall") { orbit.theta = Math.max(-1.1, Math.min(1.1, orbit.theta - dx * .006)); orbit.phi = Math.max(.45, Math.min(1.42, orbit.phi - dy * .005)); }
-      else { look.yaw = Math.max(-1.9, Math.min(1.9, look.yaw - dx * .005)); look.pitch = Math.max(-.6, Math.min(.7, look.pitch + dy * .004)); }
+      if (mode === "hall") { orbit.theta -= dx * .006; orbit.phi = Math.max(.45, Math.min(1.42, orbit.phi - dy * .005)); }
+      else { look.yaw -= dx * .005; look.pitch = Math.max(-.6, Math.min(.7, look.pitch + dy * .004)); }
     } else if (mode === "hall" && !anim && e.pointerType === "mouse") {
       const i = pick(e);
       if (i !== hover) { hover = i; paintSeats(); }
@@ -577,7 +581,7 @@ function frame(now){
     curLook.lerpVectors(anim.fl, anim.tl, e); camera.lookAt(curLook);
     if (anim.t >= 1) { const d = anim.done; anim = null; if (d) d(); }
   } else if (mode === "hall") {
-    if (idle > 5000 && !RM) orbit.theta = Math.sin((now - 5000) * .00012) * .55;
+    if (idle > 5000 && !RM) orbit.theta += dt * SPIN;
     const p = orbitPos(); camera.position.lerp(p, .14); curLook.lerp(orbit.target, .14); camera.lookAt(curLook);
   } else {
     const y = look.baseYaw + look.yaw, p = look.basePitch + look.pitch;

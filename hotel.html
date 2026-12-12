@@ -325,7 +325,7 @@ input:focus-visible+.sw{outline:3px solid var(--teal);outline-offset:2px}
 {
 const S = {
 fr:{custom:"✨ Chaque site de réservation est personnalisé pour chaque client : à partir des photos de votre établissement, nous le transformons en lieu 3D animé, comme celui-ci.",sample:"Exemple de démonstration : hôtel, chambres et prix fictifs.",loading:"Chargement de l'hôtel 3D…",nogl:"Votre appareil ne peut pas afficher la 3D. Utilisez le plan des chambres.",
- hall:"Touchez une fenêtre pour entrer dans la chambre. Glissez pour tourner autour de l'hôtel.",roomHint:"Glissez pour regarder autour de vous.",place:"Bord de mer",
+ hall:"Touchez une fenêtre pour entrer dans la chambre. Glissez pour tourner à 360° autour de l'hôtel.",roomHint:"Glissez pour regarder autour de vous à 360°.",place:"Bord de mer",
  s1:"Dates",s2:"Chambre",s3:"Options",s4:"Confirmer",when:"Vos dates",pickIn:"Choisissez la date d'arrivée.",pickOut:"Choisissez maintenant la date de départ.",
  maxN:"14 nuits maximum.",noRoom:"Une de ces nuits est complète. Choisissez d'autres dates.",full:"Complet",prevM:"Mois précédent",nextM:"Mois suivant",
  who:"Voyageurs",adults:"Adultes",kids:"Enfants",kidsAge:"Moins de 12 ans",less:"Moins",more:"Plus",big:"Pour plus de 6 personnes, contactez l'hôtel.",
@@ -354,7 +354,7 @@ fr:{custom:"✨ Chaque site de réservation est personnalisé pour chaque client
  canvas:"Hôtel en 3D",welcome:"Bienvenue",
  wa:"Bonjour Majdimumbildung, j'ai vu la démo hôtel 3D. Je voudrais la même chose pour mon hôtel."},
 ar:{custom:"✨ كل موقع حجز يُصمَّم خصيصًا لكل عميل: نحوّل صور مكانك إلى مكان ثلاثي الأبعاد متحرّك، مثل هذا.",sample:"مثال توضيحي: الفندق والغرف والأسعار غير حقيقية.",loading:"جارٍ تحميل الفندق ثلاثي الأبعاد…",nogl:"جهازك لا يستطيع عرض الأبعاد الثلاثية. استعمل مخطط الغرف.",
- hall:"المس نافذة لتدخل الغرفة. اسحب للدوران حول الفندق.",roomHint:"اسحب للنظر حولك.",place:"على شاطئ البحر",
+ hall:"المس نافذة لتدخل الغرفة. اسحب للدوران 360° حول الفندق.",roomHint:"اسحب للنظر حولك بزاوية 360°.",place:"على شاطئ البحر",
  s1:"التواريخ",s2:"الغرفة",s3:"الخيارات",s4:"التأكيد",when:"تواريخ إقامتك",pickIn:"اختر تاريخ الوصول.",pickOut:"اختر الآن تاريخ المغادرة.",
  maxN:"14 ليلة كحدّ أقصى.",noRoom:"إحدى هذه الليالي محجوزة بالكامل. اختر تواريخ أخرى.",full:"محجوز",prevM:"الشهر السابق",nextM:"الشهر التالي",
  who:"الضيوف",adults:"البالغون",kids:"الأطفال",kidsAge:"أقل من 12 سنة",less:"أقل",more:"أكثر",big:"لأكثر من 6 أشخاص، اتصل بالفندق.",
@@ -383,7 +383,7 @@ ar:{custom:"✨ كل موقع حجز يُصمَّم خصيصًا لكل عميل
  canvas:"فندق ثلاثي الأبعاد",welcome:"مرحبًا بكم",
  wa:"مرحبًا Majdimumbildung، شاهدت عرض الفندق ثلاثي الأبعاد. أريد الشيء نفسه لفندقي."},
 en:{custom:"✨ Every client's booking site is custom-made: from photos of your place, we turn it into an animated 3D space, like this one.",sample:"Demo example: hotel, rooms and prices are fictional.",loading:"Loading the 3D hotel…",nogl:"Your device can't show 3D. Use the room plan.",
- hall:"Tap a window to step into the room. Drag to move around the hotel.",roomHint:"Drag to look around you.",place:"Seaside",
+ hall:"Tap a window to step into the room. Drag to turn 360° around the hotel.",roomHint:"Drag to look all around you (360°).",place:"Seaside",
  s1:"Dates",s2:"Room",s3:"Extras",s4:"Confirm",when:"Your dates",pickIn:"Choose your arrival date.",pickOut:"Now choose your departure date.",
  maxN:"14 nights maximum.",noRoom:"One of these nights is fully booked. Choose other dates.",full:"Full",prevM:"Previous month",nextM:"Next month",
  who:"Guests",adults:"Adults",kids:"Children",kidsAge:"Under 12",less:"Fewer",more:"More",big:"For more than 6 guests, please contact the hotel.",
@@ -737,6 +737,16 @@ if (!gl) {
   rooms.forEach(r => winMesh.setColorAt(r.i, new THREE.Color(0xffcf7a)));
   scene.add(winMesh);
   rooms.forEach(r => setWin(r.i, true));
+  /* back and side walls: windows, floor bands and a service door, so the hotel looks finished from every side (360°) */
+  { NT.backWin = std(0x5d6f96, {roughness: .2, metalness: .4, emissive: 0x000000});
+    const glass = [], frames = [], bands = [];
+    for (let f = 1; f <= 5; f++) { const y = H0 + (f - 1) * FH + 1.7;
+      bands.push(part(36.3, .22, 14.3, 0, H0 + (f - 1) * FH, 7));
+      for (let k = 0; k < 12; k++) { const x = -15.4 + k * 2.8; glass.push(part(1.4, 1.6, .06, x, y, 14.04)); frames.push(part(1.75, 1.95, .05, x, y, 14.0)); }
+      [-1, 1].forEach(s => { for (let k = 0; k < 4; k++) { const z = 2.5 + k * 3; glass.push(part(.06, 1.6, 1.4, s * 18.04, y, z)); frames.push(part(.05, 1.95, 1.75, s * 18.0, y, z)); } }); }
+    for (let k = 0; k < 8; k++) { const x = -14 + k * 4; glass.push(part(2.2, 2, .06, x, 2, 14.04)); frames.push(part(2.6, 2.4, .05, x, 2, 14.0)); }
+    add(merge(frames), slab); add(merge(glass), NT.backWin); add(merge(bands), slab);
+    box(3, 3, .3, dark, 0, 1.5, 14.1); box(4.4, .25, 2.2, slab, 0, 3.4, 15); }
   /* lobby */
   NT.lobby = std(0x8fc7d4, {roughness: .15, metalness: .3, emissive: 0x000000});
   box(33, 3.3, .05, NT.lobby, 0, 1.9, -.05);
@@ -872,7 +882,7 @@ function applyNight(k){
   NT.sun.position.set(110 - 280 * k, 60 + 100 * k, -300);
   scene.fog.color.copy(lerpC(0xf2b089, 0x0b1433, k)); renderer.setClearColor(scene.fog.color);
   NT.pool.intensity = 1.6 * k; NT.facade.intensity = .9 * k;
-  NT.lobby.emissive.copy(lerpC(0x000000, 0xffb35a, k * .8)); NT.pav.emissive.copy(lerpC(0x000000, 0xffb35a, k * .7));
+  NT.lobby.emissive.copy(lerpC(0x000000, 0xffb35a, k * .8)); NT.backWin.emissive.copy(lerpC(0x000000, 0xffb35a, k * .55)); NT.pav.emissive.copy(lerpC(0x000000, 0xffb35a, k * .7));
   NT.lamp.color.copy(lerpC(0x8a8fa0, 0xffe0a0, k));
   NT.water.color.copy(lerpC(0xffffff, 0x9ff6ff, k));
   NT.foam.material.opacity = .5 - .3 * k;
@@ -885,6 +895,7 @@ $("#nt").addEventListener("click", () => { nightT = nightT ? 0 : 1; applyNight(n
 const orbit = {theta: 0, phi: 1.27, radius: 60, goalY: 11, target: null};
 const look = {yaw: 0, yawT: 0, pitch: 0};
 let mode = "hall", anim = null, curLook = null, idle = 0;
+const SPIN = Math.PI * 2 / 90000; // idle: one full 360° turn every 90 seconds
 if (gl) { orbit.target = new THREE.Vector3(0, 11, -2); curLook = orbit.target.clone(); }
 const orbitPos = () => new THREE.Vector3(orbit.target.x + orbit.radius * Math.sin(orbit.phi) * Math.sin(orbit.theta), orbit.target.y + orbit.radius * Math.cos(orbit.phi), orbit.target.z - orbit.radius * Math.sin(orbit.phi) * Math.cos(orbit.theta));
 const eyeOf = i => { const r = rooms[i]; return new THREE.Vector3(r.x, r.y + .11 + 1.5, 1.15); };
@@ -941,7 +952,7 @@ if (gl) {
       idle = 0;
       if (ptrs.size === 2 && mode === "hall") { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) orbit.radius = Math.max(22, Math.min(95, orbit.radius * pinch / d)); pinch = d; return; }
       if (anim) return;
-      if (mode === "hall") { orbit.theta = Math.max(-1.25, Math.min(1.25, orbit.theta - dx * .005)); orbit.phi = Math.max(.6, Math.min(1.5, orbit.phi - dy * .004)); }
+      if (mode === "hall") { orbit.theta -= dx * .005; orbit.phi = Math.max(.6, Math.min(1.5, orbit.phi - dy * .004)); }
       else { look.yawT -= dx * .005; look.yaw = look.yawT; look.pitch = Math.max(-.7, Math.min(.6, look.pitch + dy * .004)); renderHud(); }
     } else if (mode === "hall" && !anim && e.pointerType === "mouse") {
       const i = pick(e);
@@ -1001,7 +1012,7 @@ function frame(now){
     if (anim.t >= 1) { const d = anim.done; anim = null; if (d) d(); }
   } else if (mode === "hall") {
     orbit.target.y += (orbit.goalY - orbit.target.y) * .05;
-    if (idle > 6000 && !RM) orbit.theta += (Math.sin((now - 6000) * .00011) * .6 - orbit.theta) * .01;
+    if (idle > 6000 && !RM) orbit.theta += dt * SPIN;
     camera.position.lerp(orbitPos(), .12); curLook.lerp(orbit.target, .12); camera.lookAt(curLook);
   } else {
     look.yaw += (look.yawT - look.yaw) * .1;
