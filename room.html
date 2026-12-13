@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démo chambre 3D</title>
+<meta name="claude:search" content="Interactive 3D hotel room booking demo, a room rebuilt in 3D from six photos of a real hotel room: teal headboard, pixel-pattern cushions, black TV and mirror panel, desk with teal chair, full-length mirror, grey curtains and a balcony. Visitors turn 360° around the room or walk inside it, open the curtains, switch the lights and the TV, then book dates with a calendar, options and a confirmation ticket. French, Arabic and English.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#0b1433">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800;900&family=Red+Hat+Text:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:dark;--bg:#07091a;--panel:#0d1230;--card:#131a42;--line:#26306a;--yel:#f7e463;--red:#e8452c;--teal:#4fc1c6;--blue:#3b4fd8;--ink:#f3f5ff;--mut:#aeb7e0;
+--head:"Red Hat Display","IBM Plex Sans Arabic",system-ui,sans-serif;--text:"Red Hat Text","IBM Plex Sans Arabic",system-ui,sans-serif;--spring:cubic-bezier(.2,1.6,.4,1)}
+:root:lang(ar){--head:"IBM Plex Sans Arabic","Red Hat Display",system-ui,sans-serif;--text:"IBM Plex Sans Arabic","Red Hat Text",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--text);overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 410px}
+.view{position:relative;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1a2160,#07091a 70%)}
+#c{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+#c.pt{cursor:pointer}
+.top{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:10px;padding:12px max(16px,2vw);background:linear-gradient(#07091ae0,#07091a00);pointer-events:none}
+.top>*{pointer-events:auto}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 10px;border-radius:999px;background:#0d1230cc;border:1px solid var(--line);text-decoration:none;font-weight:700;font-size:15px;transition:transform .4s var(--spring),background-color .3s}
+.home:hover{transform:scale(1.05);background:var(--card)}
+.home svg{width:20px;height:20px}
+[dir=rtl] .home svg{transform:scaleX(-1)}
+.ttl{margin-inline-end:auto}
+.ttl b{display:block;font:900 clamp(18px,2.2vw,24px)/1.1 var(--head);text-shadow:0 2px 12px #000a}
+.ttl span{font-size:14px;color:var(--ink);opacity:.85;text-shadow:0 1px 8px #000}
+.langs{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:#0d1230cc}
+.langs button{min-width:42px;min-height:38px;border:0;border-radius:999px;background:none;color:var(--mut);font-weight:700;font-size:15px;cursor:pointer;padding:0 9px;transition:background-color .3s,color .3s}
+.langs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.nt{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#0d1230cc;display:grid;place-items:center;cursor:pointer;transition:transform .5s var(--spring)}
+.nt:hover{transform:rotate(-20deg) scale(1.08)}
+.nt svg{width:22px;height:22px}
+.hint{position:absolute;top:76px;left:50%;z-index:2;transform:translateX(-50%);max-width:calc(100% - 32px);padding:8px 16px;border-radius:999px;background:#0d1230e6;border:1px solid var(--line);font-size:14px;text-align:center;transition:transform .4s var(--spring)}
+.hint.pop{transform:translateX(-50%) scale(1.08);border-color:var(--yel)}
+.tip{position:absolute;z-index:4;pointer-events:none;padding:6px 12px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;white-space:nowrap;transform:translate(-50%,calc(-100% - 14px));opacity:0;transition:opacity .15s}
+.tip.on{opacity:1}
+.hud{position:absolute;left:50%;bottom:18px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:calc(100% - 24px);padding:10px;border-radius:22px;background:#0d1230f0;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.5);transform:translate(-50%,160%);transition:transform .6s var(--spring)}
+.hud.on{transform:translate(-50%,0)}
+.hud .where{flex:1 1 100%;text-align:center;font-weight:700;padding:2px 8px}
+.hud .where small{display:block;font-weight:500;color:var(--mut);font-size:13px}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;transition:transform .4s var(--spring),background-color .3s,color .3s,border-color .3s}
+.b:hover{transform:scale(1.05)}
+.b:active{transform:scale(.94)}
+.b:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.b.y{background:var(--yel);border-color:var(--yel);color:#0b1433}
+.b.r{background:var(--red);border-color:var(--red);color:#fff}
+.b.ic{width:46px;padding:0}
+.b svg{width:20px;height:20px;flex:none}
+[dir=rtl] .b.ic svg{transform:scaleX(-1)}
+.load{position:absolute;inset:0;z-index:5;display:grid;place-items:center;align-content:center;gap:16px;background:var(--bg);transition:opacity .8s,visibility .8s}
+.load.done{opacity:0;visibility:hidden}
+.load i{width:54px;height:54px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--yel);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.nogl{position:absolute;inset:0;display:none;place-items:center;padding:24px;text-align:center;color:var(--mut)}
+.panel{background:var(--panel);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.ps{flex:1;overflow:auto;padding:20px 20px 24px;display:flex;flex-direction:column;gap:16px}
+.ps h2{font:800 15px/1.3 var(--text);color:var(--mut);margin:4px 0 0}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:58px;height:58px;flex:none;border-radius:16px;background:linear-gradient(180deg,#f6a35f 0 45%,#2a7fb0 45% 100%);position:relative;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.logo::before{content:"";position:absolute;left:50%;top:22%;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#ffe9a3}
+.logo::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-6px;height:22px;background:repeating-radial-gradient(circle at 50% 120%,#5fb2d9 0 4px,#2a7fb0 4px 8px)}
+.brand b{display:block;font:900 22px/1.15 var(--head)}
+.brand span{color:var(--mut);font-size:14px}
+.brand .st{color:var(--yel);letter-spacing:2px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.steps button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;padding:6px 4px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-size:12px;font-weight:700;color:var(--mut);transition:background-color .3s,border-color .3s,color .3s,transform .4s var(--spring)}
+.steps button i{font:900 16px/1 var(--head);font-style:normal;color:var(--ink)}
+.steps button[aria-current=step]{background:var(--yel);border-color:var(--yel);color:#0b1433}
+.steps button[aria-current=step] i{color:#0b1433}
+.steps button.ok:not([aria-current=step]){border-color:var(--teal)}
+.steps button:disabled{opacity:.4;cursor:not-allowed}
+.sec{display:none;flex-direction:column;gap:14px}
+.sec.on{display:flex;animation:sin .45s ease}
+@keyframes sin{from{opacity:0;transform:translateY(12px)}}
+.cal{background:#0a0e28;border-radius:18px;padding:10px}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.calh b{font:800 17px/1 var(--head);text-transform:capitalize}
+.calh button{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);cursor:pointer;display:grid;place-items:center}
+.calh button:disabled{opacity:.3;cursor:default}
+.calh svg{width:18px;height:18px}
+[dir=rtl] .calh svg{transform:scaleX(-1)}
+.wk,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.wk span{text-align:center;font-size:12px;font-weight:700;color:var(--mut);padding:2px 0 4px}
+.days button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;padding:2px 0;border:0;border-radius:10px;background:var(--card);cursor:pointer;line-height:1.1;transition:background-color .2s,transform .3s var(--spring)}
+.days button:hover:not(:disabled){transform:scale(1.08)}
+.days b{font-size:15px}
+.days small{font-size:10px;color:var(--mut);font-weight:700}
+.days button.full{background:#1c1130}
+.days button.full small{color:#ff8a76}
+.days button.rng{background:#22407a}
+.days button.in,.days button.out{background:var(--yel);color:#0b1433}
+.days button.in small,.days button.out small{color:#0b1433}
+.days button:disabled{opacity:.25;cursor:default;background:none}
+.note{font-size:13px;color:var(--mut);margin:0}
+.range{font-weight:700;margin:0;min-height:24px}
+.cnt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;background:var(--card);border-radius:14px}
+.cnt small{display:block;color:var(--mut);font-size:13px}
+.stp{display:flex;align-items:center;gap:8px}
+.stp button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:#0a0e28;font:800 22px/1 var(--head);cursor:pointer;transition:transform .3s var(--spring)}
+.stp button:active{transform:scale(.85)}
+.stp button:disabled{opacity:.3}
+.stp output{min-width:26px;text-align:center;font:900 22px/1 var(--head)}
+.tcard{display:flex;gap:12px;width:100%;text-align:start;padding:12px;border:2px solid var(--line);border-radius:18px;background:var(--card);cursor:pointer;transition:border-color .3s,background-color .3s,transform .4s var(--spring)}
+.tcard:hover{transform:translateY(-3px)}
+.tcard[aria-pressed=true]{border-color:var(--yel);background:#1d2558}
+.tcard.off{opacity:.6}
+.ti{width:66px;height:80px;flex:none;border-radius:14px;position:relative;overflow:hidden}
+.ti.std{background:linear-gradient(180deg,#9ed4e6 0 40%,#3f8f5a 40% 70%,#4fd6e0 70%)}
+.ti.dlx{background:linear-gradient(180deg,#f3a26a 0 45%,#2a7fb0 45%)}
+.ti.ste{background:linear-gradient(180deg,#3a2f7a 0 45%,#c98a4a 45% 52%,#2a6f9f 52%)}
+.ti::after{content:"";position:absolute;left:8px;right:8px;bottom:8px;height:16px;border-radius:5px 5px 2px 2px;background:#f3f5ff;box-shadow:0 -7px 0 -2px #e8452c}
+.ti.dlx::before,.ti.ste::before{content:"";position:absolute;left:50%;top:18%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#ffe9a3}
+.tb{display:flex;flex-direction:column;gap:2px}
+.tb b{font:800 17px/1.2 var(--head)}
+.tb small{font-size:13px;color:var(--mut)}
+.tb .tp{font-size:14px;color:var(--mut)}
+.tb .tp bdi{font:900 20px/1.2 var(--head);color:var(--yel)}
+.good{color:#7de3a0;font-size:13px;font-weight:700}
+.bad{color:#ff8a76;font-size:13px;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend i{width:16px;height:14px;border-radius:4px}
+.fp{background:#0a0e28;border-radius:16px;padding:10px}
+.fr{display:flex;align-items:center;gap:6px;margin:3px 0}
+.fr>span{width:14px;font-size:12px;font-weight:700;color:var(--mut);text-align:center;flex:none}
+.fb{flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:3px;direction:ltr}
+.fb.s5{grid-template-columns:repeat(5,1fr)}
+.rm{height:32px;padding:0;border:0;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;transition:transform .3s var(--spring),background-color .3s,box-shadow .3s}
+.rm:hover{transform:scale(1.15)}
+.rm.free{background:#ffcf7a;color:#3a2a08}
+.rm.other{background:#3d4268;color:#9aa2cc}
+.rm.sold{background:#171b38;color:#4a5080}
+.rm.me{background:var(--yel);color:#0b1433;box-shadow:0 0 12px var(--yel)}
+.rm.vw{outline:2px solid var(--teal);outline-offset:1px}
+.ex{display:flex;align-items:center;gap:12px;padding:12px;border:2px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;transition:border-color .3s}
+.ex:has(input:checked){border-color:var(--yel)}
+.ex input{position:absolute;opacity:0;width:1px;height:1px}
+.sw{width:46px;height:28px;flex:none;border-radius:999px;background:#0a0e28;border:2px solid var(--line);position:relative;transition:background-color .3s}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:var(--mut);transition:transform .4s var(--spring),background-color .3s}
+input:checked+.sw{background:var(--yel);border-color:var(--yel)}
+input:checked+.sw::after{background:#0b1433;transform:translateX(18px)}
+[dir=rtl] input:checked+.sw::after{transform:translateX(-18px)}
+input:focus-visible+.sw{outline:3px solid var(--teal);outline-offset:2px}
+.et{flex:1;display:flex;flex-direction:column}
+.et b{font-size:15px}
+.et small{font-size:13px;color:var(--mut)}
+.ep{font-weight:800;color:var(--yel);white-space:nowrap}
+.fld{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+.fld input,.fld select,.fld textarea{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#0a0e28;font-weight:500;font-size:16px}
+.fld textarea{min-height:76px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--teal);outline:0}
+.err{color:#ff8a76;font-size:13px;font-weight:700;min-height:0}
+.row2{display:flex;gap:8px}
+.row2 input{flex:1}
+.msg{font-size:13px;font-weight:700}
+.sum{background:#0a0e28;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.sum div{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.sum .n{font-size:13px;color:var(--mut);padding-inline-start:10px}
+.sum .d{color:#7de3a0}
+.sum .t{border-top:1px solid var(--line);padding-top:8px;margin-top:4px;font-weight:800}
+.sum .t bdi{font:900 22px/1 var(--head);color:var(--yel)}
+.foot{flex:none;padding:12px 20px 14px;border-top:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:10px;box-shadow:0 -12px 30px rgba(0,0,0,.25)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;color:var(--mut)}
+.tot b{font:900 28px/1 var(--head);color:var(--yel)}
+.nav{display:flex;gap:8px}
+.nav .b.y{flex:1;min-height:52px;font-size:17px}
+.cta{font-size:14px;color:var(--mut);text-align:center;margin:0}
+.cta a{color:var(--yel);font-weight:700}
+.modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:#03040ccc;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.modal.on{opacity:1;visibility:visible}
+.box{width:min(480px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:26px;transform:scale(.85) translateY(30px);transition:transform .5s var(--spring)}
+.modal.on .box{transform:none}
+.box h3{font:900 26px/1.15 var(--head);margin:0 0 12px}
+.ticket{background:var(--yel);color:#0b1433;border-radius:16px;padding:16px 18px;margin:14px 0;position:relative;font-weight:700;line-height:1.6}
+.ticket::before,.ticket::after{content:"";position:absolute;top:58px;width:22px;height:22px;border-radius:50%;background:var(--panel)}
+.ticket::before{left:-11px}.ticket::after{right:-11px}
+.ticket b{display:block;font:900 24px/1.2 var(--head)}
+.ticket .ref{display:flex;justify-content:space-between;border-bottom:2px dashed #0b143355;padding-bottom:8px;margin-bottom:8px;font-size:14px}
+.box p{color:var(--mut);font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+@media(max-width:900px){
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ .panel{border-inline-start:0;border-top:1px solid var(--line);height:52vh}
+ .ps{padding:14px 16px 18px}
+ .foot{padding:10px 16px 12px;gap:8px}
+ .foot .cta{display:none}
+ .ttl span{display:none}
+ .hud{bottom:10px;padding:8px;gap:6px}
+ .hud .b{min-height:44px;padding:6px 12px}
+ .hint{top:68px;font-size:13px}
+}
+@media(max-width:560px){.home span{display:none}.home{padding:6px 12px}.ttl b{font-size:17px}.top{gap:6px;padding:10px}.langs button{min-width:36px;padding:0 6px}.nt{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}}
+
+.custom{font-size:13px;line-height:1.5;margin:0 0 6px;padding:10px 12px;border:1px dashed var(--yel);border-radius:12px;background:#f7e46314}
+
+.logo{background:linear-gradient(90deg,#2f8f8c 0 34%,#f3f5f2 34% 100%)}
+.logo::before{left:auto;right:10px;top:30%;width:22px;height:12px;margin:0;border-radius:6px;background:repeating-linear-gradient(90deg,#1f5f63 0 4px,#e9eeec 4px 8px,#2b4a6e 8px 12px)}
+.logo::after{left:0;right:0;bottom:0;height:16px;background:repeating-linear-gradient(90deg,#e7dfcc 0 12px,#cfc4ad 12px 13px)}
+.feats{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.feats li{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.ctl{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:max-content;max-width:calc(100% - 20px);padding:8px;border-radius:22px;background:#0d1230e6;border:1px solid var(--line);box-shadow:0 10px 30px #0008}
+.ctl .b{min-height:42px;padding:6px 14px;font-size:14px}
+.ctl .b[aria-pressed=true]{border-color:var(--yel);color:var(--yel)}
+.ctl .sp{display:none}
+.visit .ctl .sp{display:inline-flex}
+.ctl .sep{flex-basis:100%;height:0}
+.visit .ctl .sep{display:block}
+.ctl .sep{display:none}
+@media(max-width:560px){.ctl .b{min-height:38px;padding:4px 10px;font-size:13px}.ctl{gap:4px;padding:6px;bottom:8px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <canvas id="c" aria-label="Chambre en 3D"></canvas>
+    <div class="top">
+      <a class="home" href="index.html" id="home" aria-label="Majdimumbildung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Majdimumbildung</span></a>
+      <div class="ttl"><b data-t="room">Chambre Turquoise</b><span data-t="sample"></span></div>
+      <button class="nt" type="button" id="nt" aria-label="Jour / nuit"><svg viewBox="0 0 24 24" aria-hidden="true" id="ntI"></svg></button>
+      <div class="langs" role="group" aria-label="Langue / اللغة / Language">
+        <button type="button" data-l="ar" lang="ar" aria-pressed="false">عربي</button>
+        <button type="button" data-l="fr" aria-pressed="true">FR</button>
+        <button type="button" data-l="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <div class="hint" id="hint" role="status"></div>
+    <div class="tip" id="tip"></div>
+    <div class="ctl" id="ctl">
+      <button class="b y" type="button" id="vMode"></button>
+      <button class="b" type="button" id="bCurt" aria-pressed="false"></button>
+      <button class="b" type="button" id="bLight" aria-pressed="true" data-t="lights"></button>
+      <button class="b" type="button" id="bTv" aria-pressed="true" data-t="tv"></button>
+      <span class="sep"></span>
+      <button class="b sp" type="button" data-sp="bed" data-t="spBed"></button>
+      <button class="b sp" type="button" data-sp="desk" data-t="spDesk"></button>
+      <button class="b sp" type="button" data-sp="win" data-t="spWin"></button>
+      <button class="b sp" type="button" data-sp="door" data-t="spDoor"></button>
+    </div>
+    <div class="load" id="load"><i></i><span data-t="loading">Chargement…</span></div>
+    <div class="nogl" id="nogl" data-t="nogl"></div>
+  </div>
+
+  <aside class="panel">
+    <div class="ps" id="ps">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div><b data-t="room">Chambre Turquoise</b><span data-t="place"></span></div>
+      </div>
+      <nav class="steps" id="steps" style="grid-template-columns:repeat(3,1fr)">
+        <button type="button" data-s="0"><i>1</i><span data-t="s1"></span></button>
+        <button type="button" data-s="1"><i>2</i><span data-t="s2"></span></button>
+        <button type="button" data-s="2"><i>3</i><span data-t="s3"></span></button>
+      </nav>
+
+      <section class="sec" data-sec="0">
+        <p class="custom" data-t="custom"></p>
+        <ul class="feats" id="feats"></ul>
+        <h2 data-t="when"></h2>
+        <div class="cal">
+          <div class="calh"><button type="button" id="cpv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b id="mon"></b><button type="button" id="cnx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+          <div class="wk" id="wk"></div>
+          <div class="days" id="days"></div>
+        </div>
+        <p class="range" id="range" role="status"></p>
+        <h2 data-t="who"></h2>
+        <div class="cnt"><div><b data-t="adults"></b></div><div class="stp"><button type="button" id="am" aria-label="−">−</button><output id="ao">2</output><button type="button" id="ap" aria-label="+">+</button></div></div>
+        <div class="cnt"><div><b data-t="kids"></b><small data-t="kidsS"></small></div><div class="stp"><button type="button" id="km" aria-label="−">−</button><output id="ko">0</output><button type="button" id="kp" aria-label="+">+</button></div></div>
+        <p class="note" data-t="maxP"></p>
+      </section>
+
+      <section class="sec" data-sec="1">
+        <h2 data-t="opts"></h2>
+        <label class="ex"><input type="checkbox" id="oBf"><span class="sw"></span><span class="et"><b data-t="bf"></b><small data-t="bfS"></small></span><span class="ep" id="pBf"></span></label>
+        <label class="ex"><input type="checkbox" id="oLate"><span class="sw"></span><span class="et"><b data-t="late"></b><small data-t="lateS"></small></span><span class="ep">40 <span data-t="dt"></span></span></label>
+        <label class="ex"><input type="checkbox" id="oTr"><span class="sw"></span><span class="et"><b data-t="tr"></b><small data-t="trS"></small></span><span class="ep">60 <span data-t="dt"></span></span></label>
+        <label class="ex"><input type="checkbox" id="oCot"><span class="sw"></span><span class="et"><b data-t="cot"></b><small data-t="cotS"></small></span><span class="ep" data-t="free"></span></label>
+        <label class="fld"><span data-t="arr"></span><select id="arr"></select></label>
+      </section>
+
+      <section class="sec" data-sec="2">
+        <h2 data-t="you"></h2>
+        <label class="fld"><span data-t="name"></span><input id="nm" autocomplete="name"><span class="err" id="eNm"></span></label>
+        <label class="fld"><span data-t="phone"></span><input id="ph" type="tel" autocomplete="tel" inputmode="tel" dir="ltr"><span class="err" id="ePh"></span></label>
+        <label class="fld"><span data-t="req"></span><textarea id="req"></textarea></label>
+        <div class="sum" id="sum"></div>
+        <p class="note" id="cancel"></p>
+        <p class="note" data-t="demoNote"></p>
+      </section>
+    </div>
+    <div class="foot">
+      <div class="tot"><span id="totL"></span><b id="tot">—</b></div>
+      <div class="nav"><button class="b" type="button" id="bk" data-t="back"></button><button class="b y" type="button" id="go"></button></div>
+      <p class="cta"><span data-t="ctaQ"></span> <a class="wal" href="https://wa.me/21626988097" data-t="ctaA"></a></p>
+    </div>
+  </aside>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="box">
+    <h3 id="mt" data-t="mTitle"></h3>
+    <div class="ticket" id="ticket"></div>
+    <p data-t="mNote"></p>
+    <div class="acts">
+      <a class="b y wal" href="https://wa.me/21626988097" data-t="ctaA"></a>
+      <button class="b" type="button" id="mclose" data-t="close"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const store = {get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch(e) {} }};
+const RM = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) { return false; } })();
+
+/* ---------- texts ---------- */
+const S = {
+fr:{room:"Chambre Turquoise",sample:"Démo : chambre recréée en 3D à partir de photos. Prix fictifs.",loading:"Chargement de la chambre 3D…",nogl:"Votre appareil ne peut pas afficher la 3D. Vous pouvez quand même réserver à droite.",
+ canvas:"Chambre d'hôtel en 3D",night:"Jour / nuit",place:"Chambre double · 23 m² · Balcon",
+ custom:"✨ Cette démo a été créée à partir de 6 photos d'une vraie chambre d'hôtel : nous l'avons recréée en 3D (lit, bureau, TV, miroirs, rideaux, carrelage). Envoyez-nous les photos de votre établissement et vous aurez la même chose.",
+ feats:["TV écran plat","Bureau","Climatisation","Dressing","Miroir en pied","Rideaux occultants","Liseuses","Balcon"],
+ hall:"Glissez pour tourner à 360°. Touchez le sol pour entrer dans la chambre.",visitH:"Glissez pour regarder à 360°. Touchez le sol pour marcher.",
+ vIn:"Visiter la chambre",vOut:"Vue 3D d'ensemble",curtO:"Ouvrir les rideaux",curtC:"Fermer les rideaux",lights:"Lumières",tv:"TV",
+ spBed:"Lit",spDesk:"Bureau",spWin:"Fenêtre",spDoor:"Entrée",tipCurt:"Rideaux",tipTv:"TV",tipLamp:"Lumières",tipFloor:"Aller ici",tvHi:"Bienvenue",tvSub:"Chambre 214 · Bon séjour !",
+ s1:"Dates",s2:"Options",s3:"Confirmer",when:"Vos dates",who:"Voyageurs",adults:"Adultes",kids:"Enfants",kidsS:"2 à 11 ans",maxP:"3 personnes maximum dans cette chambre.",
+ full:"Complet",pickIn:"Choisissez la date d'arrivée.",pickOut:"Choisissez maintenant la date de départ.",tooLong:"14 nuits maximum.",busy:"Ces dates ne sont pas toutes libres. Choisissez d'autres dates.",
+ night1:"nuit",nightN:"nuits",prevM:"Mois précédent",nextM:"Mois suivant",
+ opts:"Options",bf:"Petit-déjeuner",bfS:"22 DT / adulte / nuit · 11 DT / enfant",late:"Départ tardif (14 h)",lateS:"Gardez la chambre jusqu'à 14 h",tr:"Transfert aéroport",trS:"Voiture privée à l'arrivée",cot:"Lit bébé",cotS:"Installé avant votre arrivée",free:"Gratuit",dt:"DT",
+ arr:"Heure d'arrivée",arrNo:"Je ne sais pas encore",
+ you:"Vos coordonnées",name:"Nom complet",phone:"Téléphone",req:"Demande spéciale (facultatif)",reqPh:"Ex. : étage calme, lit fait en deux…",errName:"Écrivez votre nom.",errPhone:"Écrivez un numéro de téléphone valide.",
+ demoNote:"Démo : rien n'est envoyé.",cancel:"Paiement à l'hôtel. Annulation gratuite jusqu'au ",
+ sRoom:"Chambre",sBf:"Petit-déjeuner",sLate:"Départ tardif",sTr:"Transfert aéroport",sCot:"Lit bébé",tax:"Taxe de séjour (3 DT / adulte / nuit)",total:"Total",
+ from:"À partir de",perN:"/ nuit",totL:"Total",goDates:"Choisir les options",goOpts:"Vos coordonnées",goBook:"Confirmer la réservation",back:"Retour",
+ ctaQ:"Vous avez un hôtel ?",ctaA:"Je veux ça pour mon hôtel",wa:"Bonjour, j'ai vu la démo « chambre 3D à partir de photos ». Je veux la même chose pour mon hôtel.",
+ mTitle:"Réservation confirmée (démo)",mNote:"Démo : aucune réservation réelle n'a été faite. Sur le vrai site, l'hôtel reçoit la réservation tout de suite par email ou WhatsApp.",close:"Fermer",ref:"Référence",payAt:"À payer à l'hôtel",guests:"Adultes : {a} · Enfants : {k}"},
+ar:{room:"الغرفة الفيروزية",sample:"تجريبي: غرفة أُعيد بناؤها ثلاثية الأبعاد من صور. الأسعار غير حقيقية.",loading:"جارٍ تحميل الغرفة ثلاثية الأبعاد…",nogl:"جهازك لا يستطيع عرض الأبعاد الثلاثة. يمكنك الحجز من القائمة.",
+ canvas:"غرفة فندق ثلاثية الأبعاد",night:"نهار / ليل",place:"غرفة مزدوجة · 23 م² · شرفة",
+ custom:"✨ صُمّم هذا العرض انطلاقًا من 6 صور لغرفة فندق حقيقية: أعدنا بناءها ثلاثية الأبعاد (السرير، المكتب، التلفاز، المرايا، الستائر، البلاط). أرسل لنا صور مكانك وستحصل على الشيء نفسه.",
+ feats:["تلفاز بشاشة مسطّحة","مكتب","مكيّف هواء","خزانة ملابس","مرآة طويلة","ستائر معتمة","مصابيح قراءة","شرفة"],
+ hall:"اسحب للدوران 360°. المس الأرضية لتدخل الغرفة.",visitH:"اسحب للنظر حولك 360°. المس الأرضية لتمشي.",
+ vIn:"زيارة الغرفة",vOut:"عرض ثلاثي الأبعاد كامل",curtO:"فتح الستائر",curtC:"إغلاق الستائر",lights:"الأضواء",tv:"التلفاز",
+ spBed:"السرير",spDesk:"المكتب",spWin:"النافذة",spDoor:"المدخل",tipCurt:"الستائر",tipTv:"التلفاز",tipLamp:"الأضواء",tipFloor:"اذهب إلى هنا",tvHi:"مرحبًا بكم",tvSub:"الغرفة 214 · إقامة سعيدة!",
+ s1:"التواريخ",s2:"الخيارات",s3:"التأكيد",when:"تواريخ إقامتك",who:"المسافرون",adults:"البالغون",kids:"الأطفال",kidsS:"من 2 إلى 11 سنة",maxP:"3 أشخاص كحدّ أقصى في هذه الغرفة.",
+ full:"محجوز",pickIn:"اختر تاريخ الوصول.",pickOut:"اختر الآن تاريخ المغادرة.",tooLong:"14 ليلة كحدّ أقصى.",busy:"هذه التواريخ ليست كلها متاحة. اختر تواريخ أخرى.",
+ night1:"ليلة",nightN:"ليالٍ",prevM:"الشهر السابق",nextM:"الشهر التالي",
+ opts:"الخيارات",bf:"فطور الصباح",bfS:"22 د.ت للبالغ لكل ليلة · 11 د.ت للطفل",late:"مغادرة متأخرة (14:00)",lateS:"احتفظ بالغرفة حتى الساعة 14:00",tr:"نقل من المطار",trS:"سيارة خاصة عند الوصول",cot:"سرير رضيع",cotS:"يُجهَّز قبل وصولك",free:"مجاني",dt:"د.ت",
+ arr:"ساعة الوصول",arrNo:"لا أعرف بعد",
+ you:"معلوماتك",name:"الاسم الكامل",phone:"الهاتف",req:"طلب خاص (اختياري)",reqPh:"مثال: طابق هادئ، سريران منفصلان…",errName:"اكتب اسمك.",errPhone:"اكتب رقم هاتف صحيحًا.",
+ demoNote:"تجريبي: لا يتم إرسال أي شيء.",cancel:"الدفع في الفندق. إلغاء مجاني حتى ",
+ sRoom:"الغرفة",sBf:"فطور الصباح",sLate:"مغادرة متأخرة",sTr:"نقل من المطار",sCot:"سرير رضيع",tax:"ضريبة الإقامة (3 د.ت للبالغ لكل ليلة)",total:"المجموع",
+ from:"ابتداءً من",perN:"/ ليلة",totL:"المجموع",goDates:"اختيار الخيارات",goOpts:"معلوماتك",goBook:"تأكيد الحجز",back:"رجوع",
+ ctaQ:"عندك فندق؟",ctaA:"أريد هذا لفندقي",wa:"مرحبًا، رأيت عرض «غرفة ثلاثية الأبعاد من صور». أريد الشيء نفسه لفندقي.",
+ mTitle:"تمّ تأكيد الحجز (تجريبي)",mNote:"تجريبي: لم يتم أي حجز حقيقي. في الموقع الحقيقي، يستلم الفندق الحجز فورًا عبر البريد الإلكتروني أو واتساب.",close:"إغلاق",ref:"المرجع",payAt:"يُدفع في الفندق",guests:"البالغون: {a} · الأطفال: {k}"},
+en:{room:"Turquoise Room",sample:"Demo: a room rebuilt in 3D from photos. Prices are fictional.",loading:"Loading the 3D room…",nogl:"Your device can't show 3D. You can still book on the right.",
+ canvas:"Hotel room in 3D",night:"Day / night",place:"Double room · 23 m² · Balcony",
+ custom:"✨ This demo was made from 6 photos of a real hotel room: we rebuilt it in 3D (bed, desk, TV, mirrors, curtains, tiles). Send us photos of your place and you'll get the same.",
+ feats:["Flat-screen TV","Desk","Air conditioning","Wardrobe","Full-length mirror","Blackout curtains","Reading lamps","Balcony"],
+ hall:"Drag to turn 360°. Tap the floor to step into the room.",visitH:"Drag to look all around you (360°). Tap the floor to walk.",
+ vIn:"Walk into the room",vOut:"3D overview",curtO:"Open the curtains",curtC:"Close the curtains",lights:"Lights",tv:"TV",
+ spBed:"Bed",spDesk:"Desk",spWin:"Window",spDoor:"Entrance",tipCurt:"Curtains",tipTv:"TV",tipLamp:"Lights",tipFloor:"Go here",tvHi:"Welcome",tvSub:"Room 214 · Enjoy your stay!",
+ s1:"Dates",s2:"Extras",s3:"Confirm",when:"Your dates",who:"Guests",adults:"Adults",kids:"Children",kidsS:"Ages 2 to 11",maxP:"3 people maximum in this room.",
+ full:"Full",pickIn:"Choose your arrival date.",pickOut:"Now choose your departure date.",tooLong:"14 nights maximum.",busy:"These dates aren't all free. Please choose other dates.",
+ night1:"night",nightN:"nights",prevM:"Previous month",nextM:"Next month",
+ opts:"Extras",bf:"Breakfast",bfS:"22 DT per adult per night · 11 DT per child",late:"Late check-out (2 pm)",lateS:"Keep the room until 2 pm",tr:"Airport transfer",trS:"Private car on arrival",cot:"Baby cot",cotS:"Set up before you arrive",free:"Free",dt:"DT",
+ arr:"Arrival time",arrNo:"I don't know yet",
+ you:"Your details",name:"Full name",phone:"Phone",req:"Special request (optional)",reqPh:"E.g. quiet floor, twin beds…",errName:"Please write your name.",errPhone:"Please write a valid phone number.",
+ demoNote:"Demo: nothing is sent.",cancel:"Pay at the hotel. Free cancellation until ",
+ sRoom:"Room",sBf:"Breakfast",sLate:"Late check-out",sTr:"Airport transfer",sCot:"Baby cot",tax:"City tax (3 DT per adult per night)",total:"Total",
+ from:"From",perN:"/ night",totL:"Total",goDates:"Choose extras",goOpts:"Your details",goBook:"Confirm booking",back:"Back",
+ ctaQ:"Do you run a hotel?",ctaA:"I want this for my hotel",wa:"Hello, I saw the \"3D room from photos\" demo. I want the same for my hotel.",
+ mTitle:"Booking confirmed (demo)",mNote:"Demo: no real booking was made. On the real site, the hotel gets the booking straight away by email or WhatsApp.",close:"Close",ref:"Reference",payAt:"Pay at the hotel",guests:"Adults: {a} · Children: {k}"}
+};
+let L = "fr";
+const t = k => (S[L][k] ?? S.fr[k] ?? k);
+const LOC = {fr: "fr-FR", ar: "ar-TN-u-nu-latn", en: "en-GB"};
+const df = (d, o) => { try { return new Intl.DateTimeFormat(LOC[L], o).format(d); } catch(e) { return d.toDateString(); } };
+const ARW = () => L === "ar" ? " ← " : " → ";
+const money = n => `${n} ${t("dt")}`;
+const nightsTxt = n => `${n} ${n === 1 ? t("night1") : t("nightN")}`;
+
+/* ---------- availability (one room) ---------- */
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const dayAt = o => { const d = new Date(today); d.setDate(d.getDate() + o); return d; };
+const HZ = 180, occ = new Uint8Array(HZ);
+{ const R = rng(214); let d = 2 + Math.floor(R() * 3);
+  while (d < HZ) { const len = 1 + Math.floor(R() * R() * 5); for (let j = 0; j < len && d < HZ; j++, d++) occ[d] = 1; d += 1 + Math.floor(R() * 5); } }
+const rate = o => { const d = dayAt(o), wd = d.getDay(), m = d.getMonth(); let p = 160; if (wd === 5 || wd === 6) p *= 1.2; if (m >= 5 && m <= 8) p *= 1.3; return Math.round(p / 5) * 5; };
+
+/* ---------- booking state ---------- */
+let step = 0, maxStep = 0, ci = -1, co = -1, mo = 0, adults = 2, kids = 0, msg = "";
+const nights = () => (ci >= 0 && co > ci) ? co - ci : 0;
+const roomCost = () => { let s = 0; for (let o = ci; o < co; o++) s += rate(o); return s; };
+function costs(){
+  const n = nights(), lines = [];
+  if (!n) return {lines, total: 0};
+  lines.push([t("sRoom") + " · " + nightsTxt(n), roomCost()]);
+  if ($("#oBf").checked) lines.push([t("sBf"), (adults * 22 + kids * 11) * n]);
+  if ($("#oLate").checked) lines.push([t("sLate"), 40]);
+  if ($("#oTr").checked) lines.push([t("sTr"), 60]);
+  if ($("#oCot").checked) lines.push([t("sCot"), 0]);
+  lines.push([t("tax"), adults * 3 * n]);
+  return {lines, total: lines.reduce((s, l) => s + l[1], 0)};
+}
+
+function renderCal(){
+  const first = new Date(today.getFullYear(), today.getMonth() + mo, 1);
+  $("#mon").textContent = df(first, {month: "long", year: "numeric"});
+  $("#cpv").disabled = mo <= 0; $("#cnx").disabled = mo >= 5;
+  const lead = (first.getDay() + 6) % 7, dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  let h = "";
+  for (let i = 0; i < lead; i++) h += '<span></span>';
+  for (let d = 1; d <= dim; d++) {
+    const date = new Date(first.getFullYear(), first.getMonth(), d), o = Math.round((date - today) / 864e5);
+    const past = o < 0 || o >= HZ, full = !past && occ[o], cls = [];
+    if (full) cls.push("full");
+    if (o === ci) cls.push("in"); else if (o === co) cls.push("out"); else if (ci >= 0 && co > ci && o > ci && o < co) cls.push("rng");
+    const canOut = ci >= 0 && co < 0 && o > ci;
+    h += `<button type="button" data-o="${o}" class="${cls.join(" ")}" ${past || (full && !canOut) ? "disabled" : ""} aria-label="${df(date, {weekday: "long", day: "numeric", month: "long"})}${full ? " · " + t("full") : ""}"><b>${d}</b><small>${past ? "" : full ? t("full") : rate(o)}</small></button>`;
+  }
+  $("#days").innerHTML = h;
+  $("#wk").innerHTML = [0, 1, 2, 3, 4, 5, 6].map(i => `<span>${df(new Date(2024, 0, 1 + i), {weekday: "narrow"})}</span>`).join("");
+}
+$("#days").addEventListener("click", e => {
+  const b = e.target.closest("button[data-o]"); if (!b) return;
+  const o = +b.dataset.o;
+  if (ci < 0 || co >= 0 || o <= ci) { if (!occ[o]) { ci = o; co = -1; msg = ""; } }
+  else {
+    let ok = true; for (let x = ci; x < o; x++) if (occ[x]) ok = false;
+    if (o - ci > 14) { msg = t("tooLong"); }
+    else if (!ok) { msg = t("busy"); if (!occ[o]) { ci = o; co = -1; } }
+    else { co = o; msg = ""; }
+  }
+  update();
+});
+$("#cpv").addEventListener("click", () => { mo = Math.max(0, mo - 1); renderCal(); });
+$("#cnx").addEventListener("click", () => { mo = Math.min(5, mo + 1); renderCal(); });
+function counters(){
+  $("#ao").textContent = adults; $("#ko").textContent = kids;
+  $("#am").disabled = adults <= 1; $("#ap").disabled = adults + kids >= 3;
+  $("#km").disabled = kids <= 0; $("#kp").disabled = adults + kids >= 3;
+  $("#pBf").textContent = money(adults * 22 + kids * 11) + " " + t("perN");
+}
+[["#am", () => adults--], ["#ap", () => adults++], ["#km", () => kids--], ["#kp", () => kids++]].forEach(([s, f]) => $(s).addEventListener("click", () => { f(); adults = Math.max(1, Math.min(3, adults)); kids = Math.max(0, Math.min(3 - adults, kids)); update(); }));
+$$(".sec input[type=checkbox]").forEach(i => i.addEventListener("change", update));
+
+function goStep(s){
+  step = s; maxStep = Math.max(maxStep, s);
+  $$(".sec").forEach(x => x.classList.toggle("on", +x.dataset.sec === s));
+  $("#ps").scrollTop = 0; update();
+}
+$$("#steps button").forEach(b => b.addEventListener("click", () => { const s = +b.dataset.s; if (s <= maxStep && (s === 0 || nights())) goStep(s); }));
+$("#bk").addEventListener("click", () => goStep(Math.max(0, step - 1)));
+$("#go").addEventListener("click", () => {
+  if (step < 2) { goStep(step + 1); return; }
+  const nmOk = $("#nm").value.trim().length >= 2, phOk = $("#ph").value.replace(/\D/g, "").length >= 8;
+  $("#eNm").textContent = nmOk ? "" : t("errName"); $("#ePh").textContent = phOk ? "" : t("errPhone");
+  if (!nmOk) { $("#nm").focus(); return; } if (!phOk) { $("#ph").focus(); return; }
+  confirmBooking();
+});
+
+function update(){
+  const n = nights();
+  renderCal(); counters();
+  $("#range").textContent = msg || (n ? `${df(dayAt(ci), {weekday: "short", day: "numeric", month: "short"})}${ARW()}${df(dayAt(co), {weekday: "short", day: "numeric", month: "short"})} · ${nightsTxt(n)}` : ci >= 0 ? t("pickOut") : t("pickIn"));
+  $$("#steps button").forEach(b => { const s = +b.dataset.s; if (s === step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); b.disabled = s > 0 && !n; b.classList.toggle("ok", s < step); });
+  $("#bk").style.display = step ? "" : "none";
+  $("#go").textContent = t(["goDates", "goOpts", "goBook"][step]);
+  $("#go").disabled = !n;
+  if (!n) {
+    let m = Infinity; for (let o = 0; o < 60; o++) if (!occ[o]) m = Math.min(m, rate(o));
+    $("#totL").textContent = t("from"); $("#tot").textContent = money(m) + " " + t("perN");
+  } else { $("#totL").textContent = t("totL") + " · " + nightsTxt(n); $("#tot").textContent = money(costs().total); }
+  if (step === 2 && n) {
+    const c = costs();
+    $("#sum").innerHTML = `<div><b>${t("room")}</b></div><div class="n">${df(dayAt(ci), {weekday: "short", day: "numeric", month: "short"})}${ARW()}${df(dayAt(co), {weekday: "short", day: "numeric", month: "short"})}</div><div class="n">${t("guests").replace("{a}", adults).replace("{k}", kids)}</div>` +
+      c.lines.map(([k, v]) => `<div><span>${k}</span><bdi>${v ? money(v) : t("free")}</bdi></div>`).join("") +
+      `<div class="t"><span>${t("total")}</span><bdi>${money(c.total)}</bdi></div>`;
+    const cd = dayAt(Math.max(0, ci - 2));
+    $("#cancel").textContent = t("cancel") + df(cd, {weekday: "long", day: "numeric", month: "long"}) + ".";
+  }
+}
+function confirmBooking(){
+  const c = costs(), ref = "TQ-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+  $("#ticket").innerHTML = `<div class="ref"><span>${t("ref")}</span><span dir="ltr">${ref}</span></div><b>${t("room")}</b>${df(dayAt(ci), {weekday: "short", day: "numeric", month: "short"})}${ARW()}${df(dayAt(co), {weekday: "short", day: "numeric", month: "short"})} · ${nightsTxt(nights())}<br>${t("guests").replace("{a}", adults).replace("{k}", kids)}<br>${t("total")} : ${money(c.total)} · ${t("payAt")}`;
+  for (let o = ci; o < co; o++) occ[o] = 1;
+  $("#modal").classList.add("on"); $("#mclose").focus();
+}
+$("#mclose").addEventListener("click", () => {
+  $("#modal").classList.remove("on"); ci = co = -1; maxStep = 0;
+  ["#nm", "#ph", "#req"].forEach(s => $(s).value = ""); $$(".sec input[type=checkbox]").forEach(i => i.checked = false);
+  goStep(0);
+});
+addEventListener("keydown", e => { if (e.key === "Escape" && $("#modal").classList.contains("on")) $("#mclose").click(); });
+
+/* ---------- 3D ---------- */
+const canvas = $("#c"), view = $("#view");
+const W = 4.2, LEN = 5.4, H = 2.7;
+let gl = false, renderer, scene, camera, raycaster, cubeCam, N = {}, G = {}, acts = [], floorMesh, ceiling, curtains = [], tvCtx, tvTex, outside, outCtx, outTex;
+let nightK = 0, nightT = 0, lightsOn = true, tvOn = true, curtK = 1, curtT = 1, envDirty = 0;
+try { if (window.THREE) { renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: "high-performance"}); gl = true; } } catch(e) { gl = false; }
+
+function drawTV(){
+  if (!tvCtx) return;
+  const g = tvCtx, w = 512, h = 288;
+  if (!tvOn) { g.fillStyle = "#06070a"; g.fillRect(0, 0, w, h); const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "rgba(255,255,255,.08)"); gr.addColorStop(.5, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); tvTex.needsUpdate = true; return; }
+  const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "#0f6f73"); gr.addColorStop(1, "#13183f"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.fillStyle = "rgba(255,255,255,.07)"; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(420 + i * 9, 60 - i * 3, 90 + i * 22, 0, Math.PI * 2); g.fill(); }
+  g.textAlign = "center"; g.fillStyle = "#f7e463"; g.font = "900 58px 'Red Hat Display','IBM Plex Sans Arabic',sans-serif"; g.fillText(t("tvHi"), w / 2, 130);
+  g.fillStyle = "#e8f6f4"; g.font = "600 24px 'Red Hat Text','IBM Plex Sans Arabic',sans-serif"; g.fillText(t("tvSub"), w / 2, 178);
+  const d = new Date(); g.font = "800 22px 'Red Hat Text',sans-serif"; g.fillStyle = "#9fe3e3"; g.fillText(String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"), w / 2, 240);
+  tvTex.needsUpdate = true;
+}
+function drawOutside(night){
+  if (!outCtx) return;
+  const g = outCtx, w = 1024, h = 512;
+  const sky = g.createLinearGradient(0, 0, 0, h * .62);
+  if (night) { sky.addColorStop(0, "#050a24"); sky.addColorStop(1, "#1b2a63"); } else { sky.addColorStop(0, "#5fb4e8"); sky.addColorStop(1, "#cfe9f5"); }
+  g.fillStyle = sky; g.fillRect(0, 0, w, h * .62);
+  if (night) { g.fillStyle = "#fff"; for (let i = 0; i < 160; i++) { const r = Math.random() * 1.4; g.globalAlpha = .4 + Math.random() * .6; g.fillRect(Math.random() * w, Math.random() * h * .55, r, r); } g.globalAlpha = 1; g.fillStyle = "#fff6d8"; g.beginPath(); g.arc(760, 110, 26, 0, 7); g.fill(); }
+  else { g.fillStyle = "rgba(255,255,255,.85)"; [[200, 120, 60], [260, 110, 44], [640, 80, 50], [700, 90, 36]].forEach(([x, y, r]) => { g.beginPath(); g.ellipse(x, y, r * 1.8, r * .55, 0, 0, 7); g.fill(); }); }
+  const sea = g.createLinearGradient(0, h * .62, 0, h);
+  if (night) { sea.addColorStop(0, "#0d1a45"); sea.addColorStop(1, "#050a1c"); } else { sea.addColorStop(0, "#1f8fb8"); sea.addColorStop(1, "#0d5d86"); }
+  g.fillStyle = sea; g.fillRect(0, h * .62, w, h * .38);
+  g.strokeStyle = night ? "rgba(255,240,200,.35)" : "rgba(255,255,255,.35)"; g.lineWidth = 2;
+  for (let i = 0; i < 70; i++) { const y = h * .64 + Math.random() * h * .34, x = Math.random() * w; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 14 + Math.random() * 30, y); g.stroke(); }
+  g.fillStyle = night ? "#060914" : "#2f5a3a";
+  [[90, 1], [180, .8], [880, 1.1], [960, .85]].forEach(([x, s]) => { g.fillRect(x - 3 * s, h * .62 - 120 * s, 6 * s, 120 * s); for (let a = 0; a < 7; a++) { g.save(); g.translate(x, h * .62 - 120 * s); g.rotate(-1.6 + a * .5); g.beginPath(); g.ellipse(36 * s, 0, 40 * s, 7 * s, 0, 0, 7); g.fill(); g.restore(); } });
+  outTex.needsUpdate = true;
+}
+
+if (!gl) {
+  $("#load").classList.add("done"); canvas.style.display = "none"; $("#nogl").style.display = "grid"; $("#hint").style.display = "none"; $("#nt").style.display = "none"; $("#ctl").style.display = "none";
+} else {
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  renderer.setClearColor(0x0b1028);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(55, 1, .05, 200);
+  raycaster = new THREE.Raycaster();
+  const cv = (w, h, fn) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); fn(g, w, h); const tx = new THREE.CanvasTexture(c); tx.anisotropy = 4; return [tx, g]; };
+  const std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({color: c, roughness: .85, metalness: 0}, o || {}));
+  const basic = (c, o) => new THREE.MeshBasicMaterial(Object.assign({color: c}, o || {}));
+  ["N", "S", "E", "W"].forEach(k => { G[k] = new THREE.Group(); scene.add(G[k]); });
+  const add = (geo, mat, x, y, z, grp) => { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); (grp || scene).add(m); return m; };
+  const box = (w, h, d, mat, x, y, z, grp) => add(new THREE.BoxGeometry(w, h, d), mat, x, y, z, grp);
+  const mirrorMat = () => std(0xdfe8ec, {metalness: 1, roughness: .03});
+
+  /* textures made from the photos' look */
+  const [stucco] = cv(512, 512, (g, w, h) => { g.fillStyle = "#808080"; g.fillRect(0, 0, w, h); for (let i = 0; i < 14000; i++) { const v = 100 + Math.random() * 60 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 2 + Math.random() * 7); } });
+  stucco.wrapS = stucco.wrapT = THREE.RepeatWrapping;
+  const [tiles] = cv(512, 512, (g, w, h) => { const s = w / 2; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const v = 228 + Math.random() * 10 | 0; g.fillStyle = `rgb(${v},${v - 6},${v - 22})`; g.fillRect(i * s, j * s, s, s); for (let k = 0; k < 900; k++) { g.fillStyle = `rgba(150,130,100,${Math.random() * .08})`; g.fillRect(i * s + Math.random() * s, j * s + Math.random() * s, 3, 3); } } g.strokeStyle = "#cbbfa6"; g.lineWidth = 5; for (let i = 0; i <= 2; i++) { g.beginPath(); g.moveTo(i * s, 0); g.lineTo(i * s, h); g.stroke(); g.beginPath(); g.moveTo(0, i * s); g.lineTo(w, i * s); g.stroke(); } });
+  tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping; tiles.repeat.set(W / 1.2, LEN / 1.2);
+  const PIX = ["#f1f2ee", "#e2e6e4", "#1d5c60", "#2e9095", "#27466b", "#8c958f", "#16262a", "#4fb0b4", "#5d6b66"];
+  const [pixel] = cv(256, 256, (g, w) => { const n = 32, s = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const r = Math.random(); g.fillStyle = PIX[r < .32 ? 0 : r < .45 ? 1 : Math.floor(2 + Math.random() * 7)]; g.fillRect(i * s, j * s, s + 1, s + 1); } });
+  pixel.wrapS = pixel.wrapT = THREE.RepeatWrapping;
+  const [grille] = cv(128, 32, (g, w, h) => { g.fillStyle = "#f3f3f0"; g.fillRect(0, 0, w, h); g.fillStyle = "#3c3f44"; for (let i = 0; i < 9; i++) g.fillRect(4, 3 + i * 3.1, w - 8, 1.6); });
+  let tvT; [tvT, tvCtx] = cv(512, 288, () => {}); tvTex = tvT; drawTV();
+  [outTex, outCtx] = cv(1024, 512, () => {});
+
+  /* walls: planes that face into the room, so the room opens up when seen from outside (dollhouse view) */
+  const wallMat = std(0xe9ece8, {bumpMap: stucco, bumpScale: .01, roughness: .95});
+  function wall(face, a0, a1, y0, y1){
+    const w = a1 - a0, h = y1 - y0, geo = new THREE.PlaneGeometry(w, h), uv = geo.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 1.4, uv.getY(i) * h / 1.4);
+    const m = new THREE.Mesh(geo, wallMat), a = (a0 + a1) / 2, y = (y0 + y1) / 2;
+    if (face === "N") { m.position.set(a, y, 0); }
+    if (face === "S") { m.position.set(a, y, LEN); m.rotation.y = Math.PI; }
+    if (face === "W") { m.position.set(0, y, a); m.rotation.y = Math.PI / 2; }
+    if (face === "E") { m.position.set(W, y, a); m.rotation.y = -Math.PI / 2; }
+    G[face].add(m); return m;
+  }
+  const DX0 = 2.5, DX1 = 3.4, DH = 2.15, WX0 = .5, WX1 = 3.7, WH = 2.35;
+  wall("N", 0, DX0, 0, H); wall("N", DX1, W, 0, H); wall("N", DX0, DX1, DH, H);
+  wall("S", 0, WX0, 0, H); wall("S", WX1, W, 0, H); wall("S", WX0, WX1, WH, H);
+  wall("W", 0, LEN, 0, H); wall("E", 0, LEN, 0, H);
+  floorMesh = add(new THREE.PlaneGeometry(W, LEN), std(0xffffff, {map: tiles, roughness: .45, metalness: .05}), W / 2, 0, LEN / 2); floorMesh.rotation.x = -Math.PI / 2;
+  ceiling = add(new THREE.PlaneGeometry(W, LEN), std(0xf6f6f3, {roughness: 1}), W / 2, H, LEN / 2); ceiling.rotation.x = Math.PI / 2;
+
+  /* black skirting, white cornice */
+  const black = std(0x15161a, {roughness: .45}), gloss = std(0x0d0e11, {roughness: .2, metalness: .2}), white = std(0xf7f7f4, {roughness: .9});
+  box(DX0, .09, .02, black, DX0 / 2, .045, .01, G.N); box(W - DX1, .09, .02, black, (W + DX1) / 2, .045, .01, G.N);
+  box(.02, .09, LEN, black, .01, .045, LEN / 2, G.W); box(.02, .09, LEN, black, W - .01, .045, LEN / 2, G.E);
+  box(W, .1, .1, white, W / 2, H - .05, .05, G.N); box(.1, .1, LEN, white, .05, H - .05, LEN / 2, G.W);
+  /* east wall: dropped soffit with the hidden light strip that washes the wall (as in the photos) */
+  box(.42, .2, LEN, white, W - .21, H - .1, LEN / 2, G.E);
+  N.strip = basic(0xffe8c0); box(.02, .03, LEN - .2, N.strip, W - .43, H - .215, LEN / 2, G.E);
+  const [glowT] = cv(8, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "rgba(255,236,200,1)"); gr.addColorStop(.35, "rgba(255,236,200,.35)"); gr.addColorStop(1, "rgba(255,236,200,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  N.glow = basic(0xffffff, {map: glowT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .5});
+  { const m = add(new THREE.PlaneGeometry(LEN - .1, 1.1), N.glow, W - .006, H - .2 - .55, LEN / 2, G.E); m.rotation.y = -Math.PI / 2; }
+
+  /* north wall: door to the entrance hall + wardrobe, full-length mirror, switch, air-con grille */
+  box(.1, DH + .1, .06, black, DX0 - .05, (DH + .1) / 2, .03, G.N); box(.1, DH + .1, .06, black, DX1 + .05, (DH + .1) / 2, .03, G.N); box(DX1 - DX0 + .2, .1, .06, black, (DX0 + DX1) / 2, DH + .05, .03, G.N);
+  { const hall = std(0x2a2b30, {roughness: .9}), hl = (DX0 + DX1) / 2;
+    const f = add(new THREE.PlaneGeometry(DX1 - DX0, 2), std(0xd9d1bd, {map: tiles, roughness: .5}), hl, .002, -1, G.N); f.rotation.x = -Math.PI / 2;
+    const c = add(new THREE.PlaneGeometry(DX1 - DX0, 2), std(0x3a3a3e), hl, 2.35, -1, G.N); c.rotation.x = Math.PI / 2;
+    const l = add(new THREE.PlaneGeometry(2, 2.35), std(0xe8e8e4), DX0, 1.175, -1, G.N); l.rotation.y = Math.PI / 2;
+    add(new THREE.PlaneGeometry(DX1 - DX0, 2.35), hall, hl, 1.175, -2, G.N);
+    box(.3, 2.2, 1.6, std(0x24201e, {roughness: .7}), DX1 - .15, 1.1, -1.05, G.N);
+    box(.02, 1.1, .5, std(0xb9ad97), DX1 - .31, .75, -.75, G.N);
+    [-1.3, -.8].forEach(z => box(.03, .06, .02, std(0x9a9a9a, {metalness: .8, roughness: .3}), DX1 - .32, 1.45, z, G.N));
+    N.hallL = new THREE.PointLight(0xffe2b0, .5, 3, 2); N.hallL.position.set(hl, 2.2, -1); G.N.add(N.hallL); }
+  box(.6, 1.7, .04, black, 1.35, 1.12, .02, G.N);
+  N.mirror1 = add(new THREE.PlaneGeometry(.48, 1.58), mirrorMat(), 1.35, 1.12, .045, G.N);
+  box(.08, .08, .02, std(0xeae2c8), 2.22, 1.55, .01, G.N); box(.1, .07, .02, black, 2.22, 1.08, .01, G.N);
+  { const g = add(new THREE.PlaneGeometry(.95, .26), std(0xffffff, {map: grille}), (DX0 + DX1) / 2, H - .33, .005, G.N); }
+
+  /* east wall: black panel with TV and mirror, desk on a white block, teal tub chair, luggage shelf */
+  box(.04, .92, 2.7, gloss, W - .02, 1.6, 3.3, G.E);
+  const tv = add(new THREE.PlaneGeometry(1.0, .58), basic(0xffffff, {map: tvTex}), W - .052, 1.6, 2.62, G.E); tv.rotation.y = -Math.PI / 2; tv.userData.act = "tv"; acts.push(tv);
+  box(.03, .64, 1.06, std(0x050507, {roughness: .3}), W - .03, 1.6, 2.62, G.E);
+  N.mirror2 = add(new THREE.PlaneGeometry(1.05, .76), mirrorMat(), W - .045, 1.6, 3.98, G.E); N.mirror2.rotation.y = -Math.PI / 2;
+  box(.56, .05, 1.9, gloss, W - .28, .76, 3.8);
+  box(.56, .74, .3, std(0xf0efe9, {bumpMap: stucco, bumpScale: .02}), W - .28, .37, 4.6);
+  box(.44, .05, 1.4, gloss, W - .22, .45, 2.0);
+  box(.44, .1, .05, gloss, W - .22, .4, 1.32);
+  [[1.75, 0xdfe6e8], [1.9, 0xdfe6e8], [2.05, 0xdfe6e8]].forEach(([z, c]) => add(new THREE.CylinderGeometry(.045, .045, .08, 16), std(c, {metalness: .7, roughness: .25}), W - .2, .515, z));
+  { const teal = std(0x2c8a8b, {roughness: .9, side: THREE.DoubleSide}), cx = W - .82, cz = 3.75, gap = 1.9;
+    const shell = add(new THREE.CylinderGeometry(.31, .28, .42, 32, 1, true, Math.PI / 2 + gap / 2, Math.PI * 2 - gap), teal, cx, .66, cz);
+    add(new THREE.CylinderGeometry(.28, .28, .1, 32), teal, cx, .47, cz);
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => add(new THREE.CylinderGeometry(.015, .015, .42, 8), black, cx + a * .17, .21, cz + b * .17)); shell.rotation.y = 0; }
+
+  /* west wall: teal upholstered headboard, black sconces; the bed with white sheets and pixel-pattern runner and cushions */
+  const BZ0 = 2.1, BZ1 = 3.75, BX1 = 2.15;
+  box(.1, 1.15, 2.1, std(0x2e8c89, {roughness: 1}), .05, .85, (BZ0 + BZ1) / 2, G.W);
+  box(.02, 1.05, .01, std(0x25716f), .105, .85, (BZ0 + BZ1) / 2, G.W);
+  N.sconceM = basic(0xffd9a0);
+  [BZ0 - .45, BZ1 + .45].forEach(z => { box(.12, .24, .13, black, .06, 1.75, z, G.W); const s = box(.005, .02, .11, N.sconceM, .125, 1.65, z, G.W); s.userData.act = "lamp"; acts.push(s);
+    [1.72, 1.78].forEach(y => box(.005, .012, .11, N.sconceM, .125, y, z, G.W));
+    const hit = box(.14, .26, .15, basic(0, {visible: false}), .07, 1.75, z, G.W); hit.userData.act = "lamp"; acts.push(hit); });
+  const sheet = std(0xf5f5f2, {roughness: .95});
+  box(BX1 - .12, .25, BZ1 - BZ0, std(0x24272c), (BX1 + .12) / 2, .2, (BZ0 + BZ1) / 2);
+  box(BX1 - .1, .26, BZ1 - BZ0 + .04, sheet, (BX1 + .1) / 2, .45, (BZ0 + BZ1) / 2);
+  const pixMat = std(0xffffff, {map: pixel, roughness: 1});
+  { const runner = pixel.clone(); runner.needsUpdate = true; runner.repeat.set(1, 2.4);
+    box(.62, .03, BZ1 - BZ0 + .08, std(0xffffff, {map: runner, roughness: 1}), BX1 - .38, .595, (BZ0 + BZ1) / 2);
+    [BZ0 - .045, BZ1 + .045].forEach(z => box(.62, .3, .01, std(0xffffff, {map: runner, roughness: 1}), BX1 - .38, .45, z)); }
+  const pillow = (sx, sy, sz, mat, x, y, z, rz) => { const p = add(new THREE.SphereGeometry(1, 24, 14), mat, x, y, z); p.scale.set(sx, sy, sz); p.rotation.z = rz || 0; return p; };
+  [BZ0 + .42, BZ1 - .42].forEach(z => pillow(.1, .2, .36, sheet, .26, .72, z, .35));
+  [BZ0 + .45, BZ1 - .45].forEach((z, i) => pillow(.07, .19, .3, pixMat, .42, .74, z + (i ? -.05 : .05), .28));
+  pillow(.07, .15, .22, pixMat, .55, .7, (BZ0 + BZ1) / 2, .2);
+
+  /* south wall: balcony door behind full-height curtains, the sea outside */
+  { const frame = std(0x2b2d33, {roughness: .4, metalness: .4});
+    box(WX1 - WX0, .06, .1, frame, (WX0 + WX1) / 2, WH - .03, LEN, G.S); box(.06, WH, .1, frame, WX0 + .03, WH / 2, LEN, G.S); box(.06, WH, .1, frame, WX1 - .03, WH / 2, LEN, G.S); box(.05, WH, .08, frame, (WX0 + WX1) / 2, WH / 2, LEN + .02, G.S);
+    add(new THREE.PlaneGeometry(WX1 - WX0, WH), std(0xbfe3ee, {transparent: true, opacity: .14, roughness: .05, metalness: .3, side: THREE.DoubleSide}), (WX0 + WX1) / 2, WH / 2, LEN + .01, G.S);
+    const bal = add(new THREE.PlaneGeometry(W + .4, 1.7), std(0xe6dccb, {map: tiles, roughness: .6}), W / 2, -.04, LEN + .85, G.S); bal.rotation.x = -Math.PI / 2;
+    box(W + .4, .06, .06, white, W / 2, 1.02, LEN + 1.68, G.S);
+    for (let x = -.15; x <= W + .2; x += .14) box(.025, 1, .025, white, x, .5, LEN + 1.68, G.S);
+    outside = add(new THREE.PlaneGeometry(160, 80), basic(0xffffff, {map: outTex}), W / 2, 6, LEN + 45); outside.rotation.y = Math.PI; }
+  box(W, .2, .22, white, W / 2, H - .1, LEN - .11, G.S);
+  N.curtMat = std(0x96a499, {roughness: 1, side: THREE.DoubleSide});
+  [[.08, W / 2], [W / 2, W - .08]].forEach(([x0, x1], i) => {
+    const w = x1 - x0, geo = new THREE.PlaneGeometry(w, 2.5, 90, 1), m = add(geo, N.curtMat, 0, 0, 0, G.S);
+    m.userData = {act: "curt", x0, x1, w, side: i, base: Float32Array.from(geo.attributes.position.array)}; curtains.push(m); acts.push(m); });
+
+  /* lights */
+  N.hemi = new THREE.HemisphereLight(0xffffff, 0x8f8676, .7); scene.add(N.hemi);
+  N.amb = new THREE.AmbientLight(0xffffff, .12); scene.add(N.amb);
+  N.sun = new THREE.DirectionalLight(0xfff2dc, .8); N.sun.position.set(1.4, 5, LEN + 7); N.sun.target.position.set(W / 2, 0, LEN / 2); scene.add(N.sun, N.sun.target);
+  N.cove = [1.2, 2.9, 4.5].map(z => { const p = new THREE.PointLight(0xffe0b0, .5, 5.5, 1.6); p.position.set(W - .6, H - .35, z); scene.add(p); return p; });
+  N.lamps = [BZ0 - .45, BZ1 + .45].map(z => { const p = new THREE.PointLight(0xffc98a, .5, 3.2, 1.8); p.position.set(.3, 1.6, z); scene.add(p); return p; });
+  N.tvL = new THREE.PointLight(0x5fd6d8, .25, 2.4, 2); N.tvL.position.set(W - .5, 1.6, 2.62); scene.add(N.tvL);
+
+  /* mirrors reflect the room (cube camera, updated when the room changes) */
+  const rt = new THREE.WebGLCubeRenderTarget(256, {generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter});
+  cubeCam = new THREE.CubeCamera(.05, 60, rt); cubeCam.position.set(W / 2 - .2, 1.35, LEN / 2); scene.add(cubeCam);
+  [N.mirror1, N.mirror2].forEach(m => { m.material.envMap = rt.texture; m.material.needsUpdate = true; });
+}
+
+function setCurtains(k){
+  curtains.forEach(m => {
+    const {x0, w, side, base} = m.userData, pos = m.geometry.attributes.position, s = 1 - .8 * k, amp = .035 + .05 * k;
+    for (let i = 0; i < pos.count; i++) {
+      const u = (base[i * 3] + w / 2) / w, y = base[i * 3 + 1];
+      const x = side === 0 ? x0 + u * w * s : x0 + w - (1 - u) * w * s;
+      pos.setXYZ(i, x, y + 1.275, LEN - .16 + Math.sin(u * Math.PI * 2 * 15) * amp - .03);
+    }
+    pos.needsUpdate = true; m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere();
+  });
+}
+
+/* ---------- day / night and room controls ---------- */
+const lerpC = (a, b, k) => new THREE.Color(a).lerp(new THREE.Color(b), k);
+let outNight = -1;
+function applyNight(k){
+  if (gl) {
+    N.hemi.intensity = .5 - .4 * k; N.hemi.color.copy(lerpC(0xffffff, 0x4a5a9a, k));
+    N.sun.intensity = (.55 - .47 * k) * (.25 + .75 * curtK); N.sun.color.copy(lerpC(0xfff2dc, 0x8aa0ff, k));
+    const on = lightsOn ? 1 : 0;
+    N.cove.forEach(p => p.intensity = on * (.18 + .32 * k)); N.lamps.forEach(p => p.intensity = on * (.15 + .4 * k));
+    N.glow.opacity = on * (.18 + .4 * k); N.strip.color.setScalar(on ? 1 : .35); N.sconceM.color.copy(on ? new THREE.Color(0xffd9a0) : new THREE.Color(0x3a3a3a));
+    N.tvL.intensity = tvOn ? .15 + .35 * k : 0; N.hallL.intensity = .25 + .4 * k;
+    N.amb.intensity = .05 + (lightsOn ? .05 : 0);
+    const nn = k > .5 ? 1 : 0; if (nn !== outNight) { outNight = nn; drawOutside(nn); }
+    envDirty = 2;
+  }
+  $("#ntI").innerHTML = nightT ? '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor"/>' : '<circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+}
+function ctlLabels(){
+  $("#vMode").textContent = mode === "visit" ? t("vOut") : t("vIn");
+  $("#bCurt").textContent = curtT ? t("curtC") : t("curtO"); $("#bCurt").setAttribute("aria-pressed", curtT ? "true" : "false");
+  $("#bLight").setAttribute("aria-pressed", lightsOn); $("#bTv").setAttribute("aria-pressed", tvOn);
+  $("#hint").textContent = mode === "visit" ? t("visitH") : t("hall");
+}
+const toggleCurt = () => { curtT = curtT ? 0 : 1; ctlLabels(); };
+const toggleLights = () => { lightsOn = !lightsOn; applyNight(nightK); ctlLabels(); };
+const toggleTv = () => { tvOn = !tvOn; drawTV(); applyNight(nightK); ctlLabels(); };
+$("#nt").addEventListener("click", () => { nightT = nightT ? 0 : 1; if (nightT && curtT) curtT = 1; applyNight(nightK); });
+$("#bCurt").addEventListener("click", toggleCurt); $("#bLight").addEventListener("click", toggleLights); $("#bTv").addEventListener("click", toggleTv);
+
+/* ---------- camera: 360° overview and walk-in visit ---------- */
+const orbit = {theta: -.6, phi: .9, radius: 8.6, target: null};
+const look = {yaw: 0, pitch: 0, baseYaw: 0, basePitch: 0};
+let mode = "hall", anim = null, curLook = null, idle = 0;
+const SPIN = Math.PI * 2 / 80000;
+const SPOTS = {bed: [[1.6, 1.15, 3.0], [W, 1.3, 3.25]], desk: [[W - 1.3, 1.5, 3.7], [W / 2, 1.2, LEN]], win: [[2.1, 1.58, LEN - .75], [2.95, 1.3, 0]], door: [[2.95, 1.6, .55], [1.2, 1.0, LEN - .5]]};
+if (gl) { orbit.target = new THREE.Vector3(W / 2, .7, LEN / 2); curLook = orbit.target.clone(); }
+const orbitPos = () => new THREE.Vector3(orbit.target.x + orbit.radius * Math.sin(orbit.phi) * Math.sin(orbit.theta), orbit.target.y + orbit.radius * Math.cos(orbit.phi), orbit.target.z - orbit.radius * Math.sin(orbit.phi) * Math.cos(orbit.theta));
+const easeIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+function flyTo(pos, target, dur, arc, done){ if (RM) dur = 1; anim = {fp: camera.position.clone(), fl: curLook.clone(), tp: pos, tl: target, t: 0, dur, arc, done}; }
+function setLookFrom(target){ const dir = target.clone().sub(camera.position).normalize(); look.baseYaw = Math.atan2(dir.x, -dir.z); look.basePitch = Math.asin(dir.y); look.yaw = 0; look.pitch = 0; }
+function visit(pos, target){
+  mode = "visit"; view.classList.add("visit"); ctlLabels();
+  flyTo(new THREE.Vector3(...pos), new THREE.Vector3(...target), 1700, .6, () => setLookFrom(new THREE.Vector3(...target)));
+}
+function overview(){
+  mode = "fly"; view.classList.remove("visit"); ctlLabels(); $("#vMode").textContent = t("vIn");
+  flyTo(orbitPos(), orbit.target.clone(), 1500, 1, () => { mode = "hall"; ctlLabels(); });
+}
+$("#vMode").addEventListener("click", () => { idle = 0; if (mode === "visit") overview(); else visit(...SPOTS.door); });
+$$("[data-sp]").forEach(b => b.addEventListener("click", () => { idle = 0; const [p, l] = SPOTS[b.dataset.sp]; if (mode === "visit") flyTo(new THREE.Vector3(...p), new THREE.Vector3(...l), 1200, .15, () => setLookFrom(new THREE.Vector3(...l))); else visit(p, l); }));
+function walkTo(pt){
+  let x = Math.max(.4, Math.min(W - .4, pt.x)), z = Math.max(.4, Math.min(LEN - .45, pt.z));
+  if (x < 2.3 && z > 1.95 && z < 3.9) x = 2.45;
+  if (x > W - .9 && z > 2.7 && z < 4.8) x = W - .95;
+  const pos = new THREE.Vector3(x, 1.6, z);
+  const dir = mode === "visit" ? curLook.clone().sub(camera.position).setY(0).normalize() : new THREE.Vector3(W / 2 - x, 0, LEN / 2 - z).normalize();
+  if (dir.lengthSq() < .01) dir.set(0, 0, 1);
+  const tgt = pos.clone().add(dir.multiplyScalar(3)).setY(1.3);
+  if (mode !== "visit") { visit([pos.x, pos.y, pos.z], [tgt.x, tgt.y, tgt.z]); return; }
+  flyTo(pos, tgt, 900, .05, () => setLookFrom(tgt));
+}
+
+/* ---------- pointer ---------- */
+function ndc(e){ const r = canvas.getBoundingClientRect(); return new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); }
+function pick(e){
+  raycaster.setFromCamera(ndc(e), camera);
+  const objs = acts.filter(o => o.parent && o.parent.visible).concat([floorMesh]);
+  const h = raycaster.intersectObjects(objs, false)[0];
+  if (!h) return null;
+  return {act: h.object === floorMesh ? "floor" : h.object.userData.act, point: h.point};
+}
+if (gl) {
+  const ptrs = new Map(); let down = null, pinch = 0;
+  canvas.addEventListener("pointerdown", e => { ptrs.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); down = {moved: 0}; idle = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+  canvas.addEventListener("pointermove", e => {
+    if (!ptrs.has(e.pointerId)) {
+      if (e.pointerType === "mouse" && !anim) { const p = pick(e), tip = $("#tip");
+        const lab = p && {curt: "tipCurt", tv: "tipTv", lamp: "tipLamp", floor: "tipFloor"}[p.act];
+        canvas.classList.toggle("pt", !!lab); tip.classList.toggle("on", !!lab);
+        if (lab) { const r = view.getBoundingClientRect(); tip.textContent = t(lab); tip.style.left = (e.clientX - r.left) + "px"; tip.style.top = (e.clientY - r.top - 18) + "px"; } }
+      return; }
+    const [px, py] = ptrs.get(e.pointerId), dx = e.clientX - px, dy = e.clientY - py;
+    ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    down.moved += Math.abs(dx) + Math.abs(dy); idle = 0;
+    if (ptrs.size === 2 && mode === "hall") { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) orbit.radius = Math.max(5, Math.min(13, orbit.radius * pinch / d)); pinch = d; return; }
+    if (anim) return;
+    if (mode === "hall") { orbit.theta -= dx * .006; orbit.phi = Math.max(.35, Math.min(1.3, orbit.phi - dy * .005)); }
+    else if (mode === "visit") { look.yaw -= dx * .005; look.pitch = Math.max(-.9, Math.min(.8, look.pitch + dy * .004)); }
+  });
+  const up = e => {
+    const was = ptrs.has(e.pointerId); ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0;
+    if (!was || !down || down.moved > 8 || anim) return;
+    const p = pick(e); if (!p) return;
+    if (p.act === "curt") toggleCurt(); else if (p.act === "tv") toggleTv(); else if (p.act === "lamp") toggleLights(); else if (p.act === "floor") walkTo(p.point);
+  };
+  canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", e => { ptrs.delete(e.pointerId); });
+  canvas.addEventListener("pointerleave", () => { $("#tip").classList.remove("on"); });
+  canvas.addEventListener("wheel", e => { if (mode !== "hall") return; e.preventDefault(); orbit.radius = Math.max(5, Math.min(13, orbit.radius * (1 + e.deltaY * .001))); idle = 0; }, {passive: false});
+}
+
+/* ---------- language ---------- */
+function applyLang(l){
+  L = S[l] ? l : "fr";
+  document.documentElement.lang = L; document.documentElement.dir = L === "ar" ? "rtl" : "ltr";
+  $$("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
+  $$(".langs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === L));
+  $$(".wal").forEach(a => a.href = "https://wa.me/21626988097?text=" + encodeURIComponent(t("wa")));
+  $("#home").href = "index.html#" + L;
+  $("#cpv").setAttribute("aria-label", t("prevM")); $("#cnx").setAttribute("aria-label", t("nextM"));
+  $("#nt").setAttribute("aria-label", t("night")); canvas.setAttribute("aria-label", t("canvas"));
+  $("#req").placeholder = t("reqPh"); $("#eNm").textContent = ""; $("#ePh").textContent = "";
+  $("#feats").innerHTML = t("feats").map(f => `<li>${f}</li>`).join("");
+  const a = $("#arr"), v = a.value; a.innerHTML = `<option value="">${t("arrNo")}</option>` + Array.from({length: 13}, (_, i) => { const h = String(12 + i > 23 ? i - 12 : 12 + i).padStart(2, "0") + ":00"; return `<option>${h}</option>`; }).join(""); a.value = v;
+  document.title = t("room") + " · 3D";
+  if (msg) msg = "";
+  ctlLabels(); drawTV(); update();
+  store.set("mm-lang", L); history.replaceState(null, "", "#" + L);
+}
+$$(".langs button").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.l)));
+
+/* ---------- loop ---------- */
+let last = 0, tvMin = -1;
+function resize(){ const r = view.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.fov = camera.aspect < .8 ? 68 : 55; camera.updateProjectionMatrix(); }
+function frame(now){
+  const dt = Math.min(64, now - last); last = now; idle += dt;
+  if (Math.abs(nightK - nightT) > .001) { nightK += (nightT - nightK) * Math.min(1, dt / 350); if (Math.abs(nightK - nightT) < .002) nightK = nightT; applyNight(nightK); }
+  if (Math.abs(curtK - curtT) > .001) { curtK += (curtT - curtK) * Math.min(1, dt / 420); if (Math.abs(curtK - curtT) < .003) curtK = curtT; setCurtains(curtK); applyNight(nightK); }
+  if (anim) {
+    anim.t += dt / anim.dur; const e = easeIO(Math.min(1, anim.t));
+    camera.position.lerpVectors(anim.fp, anim.tp, e); camera.position.y += Math.sin(Math.PI * e) * anim.arc;
+    curLook.lerpVectors(anim.fl, anim.tl, e); camera.lookAt(curLook);
+    if (anim.t >= 1) { const d = anim.done; anim = null; if (d) d(); }
+  } else if (mode === "hall") {
+    if (idle > 4000 && !RM) orbit.theta += dt * SPIN;
+    camera.position.lerp(orbitPos(), .12); curLook.lerp(orbit.target, .12); camera.lookAt(curLook);
+  } else if (mode === "visit") {
+    const y = look.baseYaw + look.yaw, p = Math.max(-1.2, Math.min(1.2, look.basePitch + look.pitch));
+    const tgt = camera.position.clone().add(new THREE.Vector3(Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)).multiplyScalar(3));
+    curLook.lerp(tgt, .25); camera.lookAt(curLook);
+  }
+  /* dollhouse: from outside, hide the wall (and what hangs on it) between the camera and the room */
+  const c = camera.position, inside = c.x > -.05 && c.x < W + .05 && c.z > -.05 && c.z < LEN + .05 && c.y < H;
+  G.N.visible = inside || c.z > 0; G.S.visible = inside || c.z < LEN; G.W.visible = inside || c.x > 0; G.E.visible = inside || c.x < W;
+  ceiling.visible = inside; outside.visible = inside;
+  const m = new Date().getMinutes(); if (m !== tvMin) { tvMin = m; drawTV(); }
+  if (envDirty > 0 && --envDirty === 0) { const vis = ["N", "S", "E", "W"].map(k => G[k].visible); ["N", "S", "E", "W"].forEach(k => G[k].visible = true); const cv2 = ceiling.visible; ceiling.visible = true; [N.mirror1, N.mirror2].forEach(x => x.visible = false); cubeCam.update(renderer, scene); [N.mirror1, N.mirror2].forEach(x => x.visible = true); ["N", "S", "E", "W"].forEach((k, i) => G[k].visible = vis[i]); ceiling.visible = cv2; }
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- start ---------- */
+const hh = location.hash.slice(1);
+const navL = (navigator.languages || [navigator.language || ""]).map(x => String(x).slice(0, 2).toLowerCase()).find(x => S[x]);
+const hr = new Date().getHours(); nightT = nightK = (hr >= 19 || hr < 6) ? 1 : 0; curtT = curtK = nightT ? 0 : 1;
+applyLang(S[hh] ? hh : (S[store.get("mm-lang")] ? store.get("mm-lang") : (navL || "fr")));
+goStep(0);
+if (gl) {
+  setCurtains(curtK); applyNight(nightK); ctlLabels();
+  const ro = new ResizeObserver(resize); ro.observe(view); resize();
+  camera.position.set(14, 9, -10); camera.lookAt(curLook);
+  flyTo(orbitPos(), orbit.target.clone(), 2600, 2);
+  requestAnimationFrame(now => { last = now; frame(now); setTimeout(() => $("#load").classList.add("done"), 250); });
+} else applyNight(nightK);
+}
+</script>
+</body>
+</html>
